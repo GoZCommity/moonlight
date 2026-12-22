@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Moonlight Settings</title><link rel="icon" type="image/png" href="/favicon.png">
+<style>
+:root{--bg:#050505;--side:#0b0b0b;--card:#0f0f0f;--card2:#141414;--line:#1f1f1f;--line2:#2a2a2a;--fg:#e8e8e8;--dim:#7d7d7d;--faint:#4a4a4a;--hi:#ffffff}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font:13.5px "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--fg);display:flex;overflow:hidden;-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:#222;border-radius:4px}::-webkit-scrollbar-track{background:transparent}
+nav{width:230px;flex:none;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 12px}
+.brand{display:flex;align-items:center;gap:10px;padding:2px 10px 16px}
+.brand .dot{width:26px;height:26px;border-radius:8px;background:var(--hi);color:#000;display:grid;place-items:center;font-weight:700;font-size:13px}
+.brand b{font-size:14px;letter-spacing:.3px}.brand small{display:block;color:var(--dim);font-size:11px}
+#q{width:100%;background:var(--card);border:1px solid var(--line);color:var(--fg);border-radius:9px;padding:8px 11px;font:inherit;margin-bottom:12px;outline:none}
+#q:focus{border-color:var(--line2)}
+.links{overflow:auto;flex:1}
+.links a{display:flex;align-items:center;gap:11px;padding:8px 11px;border-radius:9px;color:var(--dim);cursor:pointer;margin-bottom:1px;user-select:none;transition:background .12s,color .12s}
+.links a svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6;flex:none}
+.links a:hover{background:var(--card2);color:var(--fg)}
+.links a.on{background:var(--hi);color:#000}
+.foot{color:var(--faint);font-size:11px;padding:10px 11px 0;border-top:1px solid var(--line)}
+main{flex:1;overflow:auto;padding:30px 40px 60px}
+.wrap{max-width:820px;margin:0 auto;animation:in .18s ease}
+@keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+h1{font-size:26px;font-weight:600;letter-spacing:-.3px;margin-bottom:4px}
+.sub{color:var(--dim);margin-bottom:22px}
+h3{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1.2px;color:var(--dim);margin:24px 0 9px 4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.row{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:13px 18px;border-bottom:1px solid var(--line);min-height:56px}
+.row:last-child{border-bottom:0}
+.row .t{flex:1;min-width:0}.row .t small{display:block;color:var(--dim);font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sw{width:40px;height:22px;border-radius:11px;background:#262626;position:relative;cursor:pointer;flex:none;transition:background .15s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#8a8a8a;transition:all .15s}
+.sw.on{background:var(--hi)}.sw.on::after{left:21px;background:#000}
+.btn{background:var(--card2);color:var(--fg);border:1px solid var(--line2);border-radius:9px;padding:7px 14px;font:inherit;cursor:pointer;transition:all .12s;white-space:nowrap}
+.btn.pri{background:#ececec;color:#0a0a0a;border-color:#ececec}.btn.pri:hover{background:#fff}.btn.danger{background:#1a1a1a;color:#fff;border-color:#5a5a5a}.btn.danger:hover{background:#fff;color:#000}
+.btn:hover{background:var(--hi);color:#000;border-color:var(--hi)}
+.btn.solid{background:var(--hi);color:#000;border-color:var(--hi)}.btn.solid:hover{background:#cfcfcf}
+select{background:var(--card2);color:var(--fg);border:1px solid var(--line2);border-radius:9px;padding:7px 10px;font:inherit;outline:none;cursor:pointer}
+.rng{display:flex;align-items:center;gap:12px}.rng span{min-width:46px;text-align:right;color:var(--dim);font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;width:190px;height:4px;border-radius:2px;background:#262626;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--hi);cursor:pointer;border:3px solid #000;box-shadow:0 0 0 1px #555}
+input[type=text]{background:var(--card2);color:var(--fg);border:1px solid var(--line2);border-radius:9px;padding:7px 11px;font:inherit;outline:none;width:100%}
+textarea{width:100%;height:420px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:14px;font:12.5px "Cascadia Mono",Consolas,monospace;outline:none;resize:vertical;line-height:1.55}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.stat small{color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:1px}
+.stat b{display:block;font-size:24px;font-weight:600;margin:6px 0 10px;font-variant-numeric:tabular-nums}
+.bar{height:4px;background:#1c1c1c;border-radius:2px;overflow:hidden}.bar i{display:block;height:100%;background:var(--hi);transition:width .4s}
+.hero{display:flex;align-items:center;gap:18px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:12px}
+.hero .av{width:58px;height:58px;border-radius:16px;background:var(--hi);color:#000;display:grid;place-items:center;font-size:24px;font-weight:700}
+.hero h2{font-size:19px;font-weight:600}.hero p{color:var(--dim);margin-top:3px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px;cursor:pointer;transition:all .12s;text-transform:capitalize}
+.tile.pk{cursor:default;text-transform:none}.tile.pk:hover{background:var(--card);color:var(--fg)}.tile.pk small{display:block;color:var(--dim);margin-top:4px;font-size:12px;line-height:1.4}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:14px 18px}.chip{background:var(--card2);color:var(--dim);border:1px solid var(--line2);border-radius:20px;padding:6px 14px;font:inherit;cursor:pointer;transition:all .12s}.chip:hover{color:var(--fg)}.chip.on{background:var(--hi);color:#000;border-color:var(--hi)}
+.tile:hover{background:var(--hi);color:#000}
+.walls{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:14px}
+.walls img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:9px;border:2px solid transparent;cursor:pointer;filter:grayscale(1);transition:all .15s;background:#111}
+.walls img:hover{filter:none}.walls img.cur{border-color:var(--hi)}
+table{width:100%;border-collapse:collapse}td{padding:9px 18px;border-bottom:1px solid var(--line)}tr:last-child td{border:0}
+kbd{display:inline-block;background:var(--card2);border:1px solid var(--line2);border-bottom-width:2px;border-radius:6px;padding:1px 7px;margin-right:3px;font:11.5px "Cascadia Mono",Consolas,monospace;text-transform:uppercase}
+td code{color:var(--dim);font:12px "Cascadia Mono",Consolas,monospace}
+.seg{display:inline-flex;background:var(--card2);border:1px solid var(--line2);border-radius:9px;padding:2px}
+.seg button{background:none;border:0;color:var(--dim);padding:5px 12px;border-radius:7px;font:inherit;cursor:pointer}
+.seg button.on{background:var(--hi);color:#000}
+.muted{color:var(--dim)}.empty{padding:22px 18px;color:var(--dim)}
+#toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);background:var(--hi);color:#000;padding:9px 18px;border-radius:10px;opacity:0;transition:all .2s;font-weight:500;pointer-events:none}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.load{color:var(--dim);padding:40px 0}
+.ktools{display:flex;gap:10px;align-items:center;margin-bottom:14px}.ktools input{flex:1}
+.kcard{padding:6px 0}.ksec{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1.2px;color:var(--dim);padding:14px 18px 6px}
+.krow{display:flex;align-items:center;gap:10px;padding:6px 14px 6px 12px;border-top:1px solid var(--line)}
+.krow.dup .kcombo{border-style:dashed;border-color:#888}
+.kcombo{background:none;border:1px solid transparent;border-radius:9px;padding:5px 6px;cursor:pointer;min-width:230px;text-align:left;color:var(--fg)}
+.kcombo:hover{border-color:var(--line2);background:var(--card2)}
+.act{flex:1;min-width:0}.kcmd{flex:1.2;font:12px "Cascadia Mono",Consolas,monospace}
+.kdel{background:none;border:0;color:var(--faint);font-size:18px;cursor:pointer;width:28px;border-radius:7px}.kdel:hover{color:#000;background:var(--hi)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;z-index:9;animation:in .12s ease}
+.mbox{background:var(--card);border:1px solid var(--line2);border-radius:16px;padding:22px 24px;width:440px}
+.mbox h2{font-size:17px;font-weight:600;margin-bottom:6px}.mods{display:flex;gap:8px;margin:16px 0}
+.kprev{padding:18px;border:1px dashed var(--line2);border-radius:12px;text-align:center;margin-bottom:16px}.kprev kbd{font-size:14px;padding:4px 10px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.fcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}.fcard small{color:var(--dim);font-size:11px}.fcard div{font-size:19px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prow code{font:12px "Cascadia Mono",Consolas,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.row input[type=text]{flex:1}
+.brand img{width:28px;height:28px}.hero .av.logo{background:#0b0b0b;border:1px solid var(--line2)}.hero .av.logo img{width:40px;height:40px}
+</style></head><body>
+<nav>
+  <div class="brand"><img src="/logo.svg" alt=""><div><b>Moonlight</b><small>settings</small></div></div>
+  <input id="q" placeholder="Search settings" autocomplete="off">
+  <div class="links" id="links"></div>
+  <div class="foot">Ctrl+K search &middot; Esc close</div>
+</nav>
+<main><div class="wrap" id="m"><div class="load">Loading...</div></div></main>
+<div id="toast"></div>
+<script>
+const T="__TOKEN__";
+const I={
+overview:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+appearance:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 3a9 9 0 0 1 0 18"/>',
+bar:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 8h18"/>',
+personal:'<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>',
+tiling:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18M12 12h9"/>',
+hotkeys:'<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
+input:'<rect x="6" y="2" width="12" height="20" rx="6"/><path d="M12 6v4"/>',
+network:'<path d="M2 9a15 15 0 0 1 20 0M5 13a10 10 0 0 1 14 0M8.5 16.5a5 5 0 0 1 7 0M12 20h.01"/>',
+sound:'<path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>',
+power:'<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>',
+notifications:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
+extras:'<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
+vpn:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+privacy:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+startup:'<path d="M5 12h14M12 5l7 7-7 7"/>',
+apps:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',
+storage:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5M3 12c0 1.7 4 3 9 3s9-1.3 9-3"/>',
+system:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
+keys:'<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
+display:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/>',
+explorer:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+time:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+env:'<path d="M8 4 3 12l5 8M16 4l5 8-5 8"/>',
+devices:'<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
+services:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+fonts:'<path d="M4 20 10 4l6 16M6.5 14h7M17 20v-7a3 3 0 0 1 3-3"/>',
+rules:'<rect x="3" y="3" width="8" height="18" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5" stroke-dasharray="2 2"/>',
+controlpanel:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>'};
+const NAMES={overview:"Overview",personal:"Personalization",appearance:"Appearance",bar:"Top Bar",tiling:"Tiling",rules:"Window Rules",keys:"Keybinds",input:"Mouse & Keyboard",display:"Display",sound:"Sound",network:"Network",vpn:"Moonlight VPN",extras:"Moonlight Extras",explorer:"File Explorer",power:"Power",notifications:"Notifications",privacy:"Privacy",time:"Time & Region",startup:"Startup",apps:"Apps",storage:"Storage",env:"Environment",devices:"Devices",services:"Services",fonts:"Fonts",controlpanel:"Control Panel",system:"System"};
+const KEYWORDS={extras:"extras features lock screen idle screensaver night shift caffeine scratchpad gaps hot corner quiet hours slideshow clipboard color picker timer",vpn:"vpn ad block adblock ads dpi bypass blocked country tor proxy",appearance:"dark light theme wallpaper accent taskbar desktop icons transparency animation lock screen",tiling:"gaps border window layout komorebi animation focus",input:"mouse pointer speed acceleration keyboard repeat delay",power:"plan performance battery sleep screen game mode",privacy:"ads tracking suggestions search bing",notifications:"toast alerts do not disturb",storage:"disk temp clean recycle space",apps:"uninstall installed programs",network:"wifi ethernet ip internet",sound:"volume mute music play scheme chime beep",keys:"hotkeys shortcuts bindings super whkd",display:"resolution refresh rate hz monitor screen",explorer:"files folders context menu extensions hidden gallery home path checkboxes",time:"clock timezone date 24 hour week format language",env:"path variables environment",devices:"hardware device manager drivers usb",services:"background running",fonts:"typeface text",controlpanel:"control panel applets classic programs firewall users credentials regedit msc admin tools",personal:"cursor launcher bar style kitty altsnap"};
+let page=localStorage.getItem("page")||"overview",D={},liveT=null;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const toast=t=>{const e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("show"),1300)};
+async function set(k,v,quiet){const r=await fetch("/api/set",{method:"POST",headers:{"X-Token":T},body:JSON.stringify({key:k,value:v})});const j=await r.json().catch(()=>({}));if(!quiet||!r.ok)toast(r.ok?(j.msg||"Applied"):("Error: "+(j.error||r.status)));return j}
+const get=p=>fetch("/api/page?p="+p,{headers:{"X-Token":T}}).then(r=>r.json());
+// building blocks
+const sw=(k,l,s)=>`<div class="row"><div class="t">${l}${s?`<small>${s}</small>`:""}</div><div class="sw ${D[k]?"on":""}" data-k="${k}"></div></div>`;
+const rg=(k,l,min,max,unit="",s="")=>`<div class="row"><div class="t">${l}${s?`<small>${s}</small>`:""}</div><div class="rng"><input type="range" min="${min}" max="${max}" value="${D[k]}" data-r="${k}"><span>${D[k]}${unit}</span></div></div>`;
+const btn=(l,k,v,cls="")=>`<button class="btn ${cls}" data-a="${k}" data-v='${JSON.stringify(v)}'>${l}</button>`;
+const row=(l,s,right)=>`<div class="row"><div class="t">${l}${s?`<small>${s}</small>`:""}</div><div>${right}</div></div>`;
+const head=(t,s)=>`<h1>${t}</h1><p class="sub">${s}</p>`;
+const pct=v=>`<div class="bar"><i style="width:${v}%"></i></div>`;
+const P={
+overview:()=>`${head("Overview","Everything at a glance")}
+<div class="hero"><div class="av logo">${document.querySelector(".brand img").outerHTML}</div><div><h2>${esc(D.user)}@${esc((D.host||"").toLowerCase())}</h2><p>${esc(D.os)}</p><p>${esc(D.cpu)} &middot; ${esc(D.gpu)}</p></div></div>
+<div class="stats"><div class="stat"><small>CPU</small><b id="lc">${D.cpu_pct??"..."}</b><div class="bar"><i id="lcb"></i></div></div>
+<div class="stat"><small>Memory</small><b id="lm">${D.ram}%</b>${pct(D.ram).replace("<i","<i id='lmb'")}</div>
+<div class="stat"><small>Uptime</small><b id="lu" style="font-size:20px">${D.uptime}</b><div class="muted">${D.cores} threads</div></div>
+<div class="stat"><small>RAM in use</small><b id="lr" style="font-size:20px">${D.ram_used}</b><div class="muted">of ${D.ram_total}</div></div></div>
+<h3>Drives</h3><div class="card">${(D.drives||[]).map(d=>row(d.name,`${d.free} free of ${d.total}`,`<div style="width:220px">${pct(d.pct)}</div>`)).join("")}</div>
+<h3>Quick actions</h3><div class="grid">${[["Restart Explorer","restart_explorer",1],["Retile windows","retile",1],["Lock","lock",1],["Task Manager","open","taskmgr"],["Clean temp","clean_temp",1],["Config folder","open","config"],["Power menu","launch","power"],["Keybind cheatsheet","launch","keys"],["Reload desktop","power","reload"]].map(([l,k,v])=>`<div class="tile" data-a="${k}" data-v='${JSON.stringify(v)}'>${l}</div>`).join("")}</div>`,
+appearance:()=>`${head("Appearance","Black, white and everything between")}
+<h3>Theme</h3><div class="card">${sw("dark","Dark mode","Apps and system")}${sw("transparency","Transparency","Acrylic and mica effects")}${sw("animations","Window animations","Minimize and taskbar effects")}
+${rg("accent_gray","Accent shade",0,255,"","0 = black, 255 = white")}${sw("accent_titles","Shade title bars and borders")}</div>
+<h3>Wallpaper</h3><div class="card"><div class="walls">${(D.walls||[]).map(w=>`<img loading="lazy" src="/img?t=${T}&path=${encodeURIComponent(w)}" data-w="${esc(w)}" class="${w==D.wallpaper?"cur":""}">`).join("")||'<div class="muted">Put images in Pictures to see them here</div>'}</div>
+${row("Your own picture","Use any image on your PC as the wallpaper",btn("Choose picture","wallpaper_browse",1,"solid"))}${sw("wh_sketchy","Wallpaper finder: suggestive","Adds Wallhaven&#39;s &quot;Sketchy&quot; tier (Super+Shift+W). Only on this PC")}${sw("wh_nsfw","Wallpaper finder: NSFW (18+)","Anime and real NSFW wallpapers. Needs your own Wallhaven API key below. Only on this PC, never exported")}${row("Wallhaven API key",D.wh_key_set?"Saved on this PC":"wallhaven.cc &rarr; Settings &rarr; Account &rarr; API key",`<input type="password" id="whkey" placeholder="${D.wh_key_set?"saved - paste to replace":"paste your key"}" style="width:200px" autocomplete="off"> ${btn("Save","__whkey",0)}`)}
+${row("Lock screen","Use the current wallpaper on the lock screen too (and drop Spotlight ads)",btn("Match lock screen","lockscreen",1,"solid"))}
+${row("Generate gradient","Make a monochrome wallpaper",`<div class="rng"><input type="range" min="0" max="80" value="3" id="g1"><input type="range" min="0" max="80" value="22" id="g2" style="width:120px">${btn("Create","__gen",0,"solid")}</div>`)}</div>
+<h3>Desktop &amp; taskbar</h3><div class="card">${sw("taskbar_autohide","Remove the Windows taskbar","The Moonlight bar replaces it completely")}${sw("block_start","Block the Windows Start menu","Closed the moment it appears, however it opened (Super, Ctrl+Esc, a click). Super+Space is the launcher")}${sw("taskbar_left","Left-align taskbar icons")}${sw("desktop_icons","Show desktop icons")}</div>
+<h3>File Explorer</h3><div class="card">${sw("hide_ext","Hide file extensions")}${sw("show_hidden","Show hidden files")}</div>`,
+personal:()=>{const seg=(k,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button class="${D[k]==v?"on":""}" data-pick="${k}" data-val="${v}">${l}</button>`).join("")}</div>`;
+return `${head("Personalization","Make it yours")}
+<h3>Cursor</h3><div class="card">${row("Cursor theme","Bibata is the Linux default",seg("cursor",[["Classic","Bibata Black"],["Ice","Bibata White"],["Default","Windows"]]))}</div>
+<h3>Launcher</h3><div class="card">${row("Launcher style","Super+Space / Super+D",seg("launcher",[["NoctaliaMono","Noctalia"],["Darker","Darker"],["BlurBlack","Blur"]]))}</div>
+<h3>Top bar</h3><div class="card">${row("Bar style","",seg("bar_style",[["floating","Floating"],["solid","Solid"],["edge","Edge"],["minimal","Minimal"]]))}</div>
+<h3>Windows</h3><div class="card">${sw("altsnap","Super + drag","Left-drag moves, right-drag resizes (neighbours shrink, size sticks), middle-click closes. Shrink a window to nothing and it tucks away")}${sw("super_launcher","Super opens the launcher","Instead of the Start menu. Super+Space toggles it too; Ctrl+Esc still opens Start")}</div>
+<h3>Terminal</h3><div class="card">${sw("term_focus","Kitty mode","No tab bar or title bar. Ctrl+Shift+F11 toggles in a running terminal")}</div>`},
+bar:()=>`${head("Top Bar","What sits at the top of your screen")}
+<div class="card">${rg("height","Bar height",22,48,"px")}</div>
+<h3>Widgets</h3><div class="card">${D.widgets.map((w,i)=>`<div class="row"><div class="t">${esc(w.name)}</div><div class="sw ${w.on?"on":""}" data-bw="${i}"></div></div>`).join("")}</div>
+<h3>Bar</h3><div class="card">${row("Reload bar","Apply changes now",btn("Reload","bar_reload",1))}</div>`,
+extras:()=>`${head("Moonlight Extras","Little things that make the desktop nicer. All free, all light")}
+<h3>Lock &amp; idle screen</h3><div class="card">
+${row("Idle screen after","The Moonlight clock over your blurred wallpaper. Never during games, fullscreen video or Caffeine",`<select data-sel="idle_minutes">${[[0,"Off"],[2,"2 min"],[5,"5 min"],[10,"10 min"],[15,"15 min"],[30,"30 min"],[60,"1 hour"]].map(([v,l])=>`<option value="${v}" ${D.idle_minutes==v?"selected":""}>${l}</option>`).join("")}</select>`)}
+${sw("idle_lock","Lock 5 minutes after the idle screen appears")}
+${sw("x_lock_sync","Lock screen picture follows the wallpaper","Windows' lock screen gets a blurred copy of your wallpaper")}
+${row("Try it","See the idle screen now (move the mouse to leave)",btn("Preview","x_idle_preview",1)+" "+btn("Lock now","x_lock",1)+" "+btn("Sync lock picture","x_lock_now_sync",1))}</div>
+<h3>Windows</h3><div class="card">
+${sw("x_smart_gaps","Smart gaps","No gaps around a window that is alone on its workspace")}
+${sw("x_ws_back","Workspace back-and-forth","Super+number on the workspace you're on goes back to the last one")}
+${sw("x_hot_corner","Hot corner","Rest the mouse in the top-left corner to open the launcher")}</div>
+<h3>Comfort</h3><div class="card">
+${sw("x_night_auto","Night Shift on a schedule","Warm colors from 8 PM to 7 AM (Super+Shift+N any time)")}
+${sw("x_quiet_hours","Quiet hours","Hold notification pop-ups from 11 PM to 8 AM")}
+${sw("x_wall_shuffle","Wallpaper slideshow","A new one from Pictures\\Wallpapers every 30 minutes (Super+Ctrl+W any time)")}
+${sw("x_lowmem","Low-memory warning","A note naming the biggest app when RAM is almost full")}
+${sw("x_clip_history","Clipboard history","Super+Shift+V. Memory only, never saved; password managers are respected")}</div>
+<h3>Keys</h3><div class="card">${[["Super+`","Scratchpad show / hide"],["Super+Shift+`","Send window to the scratchpad"],["Super+Shift+T","Pin window on top, on every workspace"],["Super+O","Window opacity 100 / 90 / 75 %"],["Super+Shift+G","Gaps on / off"],["Super+Ctrl+R","Rotate the split"],["Super+Shift+0","Equal sizes"],["Super+C","Float + center"],["Super+Ctrl+D","Show desktop"],["Super+Ctrl+Shift+←/→","Window to the previous / next workspace"],["Super+Ctrl+Shift+Q","Close every window on this workspace"],["Super+Shift+C","Color picker"],["Super+Shift+N","Night Shift"],["Super+Ctrl+C","Caffeine"],["Super+Ctrl+W","Next wallpaper"],["Super+Shift+V","Clipboard history"],["Super+Alt+L","Lock with the Moonlight screen"]].map(([k,l])=>row(l,"",`<span class="muted">${k}</span>`)).join("")}</div>
+<h3>Launcher tricks</h3><div class="card">${[["2^10 * sqrt(16)","Real calculator"],["5 km to mi","Units: length, weight, temperature, data, time, speed, volume"],["255 to hex","Number bases"],["g / yt / w / gh / r / maps ...","Search Google, YouTube, Wikipedia, GitHub, Reddit, Maps"],[":fire","Emoji"],["win discord","Find any open window"],["f report","Find a file"],["timer 10m tea","Timers"],["note buy milk","Quick notes"],["pass 24 / uuid","Passwords, IDs"],["#ff8800","Colors"],["time tokyo / date","World time, dates"],["kill chrome","End an app"],["ws 3","Go to workspace 3"]].map(([k,l])=>row(l,"",`<span class="muted">${esc(k)}</span>`)).join("")}</div>`,
+vpn:()=>{const cs=D.countries.map(([c,n])=>`<option value="${c}">${esc(n)}</option>`).join("");const st=D.state||{};
+const opt=(sel,v)=>sel.replace(`value="${v}"`,`value="${v}" selected`);
+return `${head("Moonlight VPN","Ad Block, blocked-site bypass, countries per app: free, no account")}
+<div class="card">${row("Moonlight Ad Block","Blocks ads and trackers in every app and browser (encrypted DNS). Turn off for sites that need ads",`<div class="sw ${D.adblock_on?"on":""}" data-k="adblock_on"></div>`)}
+${row("Moonlight VPN","Gets past blocked sites (beats DPI blocking). Roblox always stays on your own connection",`<div class="sw ${D.vpn_on?"on":""}" data-k="vpn_on"></div>`)}
+${D.ready?"":row("First use","Windows asks once for permission, then the switches work instantly","")}
+${st.error?row("Last error",esc(st.error),""):""}</div>
+<h3>Country</h3><div class="card">${row("Whole PC goes out from","Uses the free Tor network: slower, some sites block it. Leave on \"My own\" for just the bypass",`<select data-vpncountry>${opt(`<option value="">My own location</option>`+cs,D.country||"")}</select>`)}</div>
+<h3>Per app</h3><div class="card" id="vpnapps">${(D.apps||[]).map((a,i)=>row(esc(a.exe),a.country==="direct"?"Stays on your own connection":"Goes out from this country",
+`<select data-vpnapp="${i}">${opt(`<option value="direct">My own connection</option>`+cs,a.country)}</select> <button class="btn" data-vpndel="${i}">Remove</button>`)).join("")||'<div class="empty">No app rules yet: every app follows the setting above</div>'}
+${row("Add an app","Pick a running app (or type its .exe name)",`<input type="text" id="vpnexe" list="vpnexes" placeholder="chrome.exe" style="width:160px"><datalist id="vpnexes">${D.running_exes.map(e=>`<option>${esc(e)}</option>`).join("")}</datalist> <button class="btn" id="vpnadd">Add</button>`)}</div>`},
+tiling:()=>`${head("Tiling","Hyprland-style window management")}
+<div class="card">${row("Tiling",D.running?"Running":"Stopped",`<div class="sw ${D.running?"on":""}" data-k="running" data-alias="tiling"></div>`)}
+${row("Engine",D.engine==="komorebi"?"komorebi (classic)":"Moonlight's own tiler: live resize, smooth moves",`<select data-sel="engine"><option value="moonlight" ${D.engine!=="komorebi"?"selected":""}>Moonlight</option><option value="komorebi" ${D.engine==="komorebi"?"selected":""}>komorebi</option></select>`)}
+${row("Default layout","Applies to every workspace",`<select data-sel="layout">${D.layouts.map(l=>`<option ${l==D.layout?"selected":""}>${l}</option>`).join("")}</select>`)}
+${row("Retile now","Snap every window back into place",btn("Retile","retile",1))}</div>
+<h3>Spacing</h3><div class="card">${rg("gap","Gap between windows",0,40,"px")}${rg("pad","Gap to screen edge",0,60,"px")}</div>
+<h3>Borders</h3><div class="card">${sw("border","Show focus border")}${rg("border_width","Border width",1,8,"px")}${rg("border_gray","Border brightness",40,255)}</div>
+<h3>Motion</h3><div class="card">${sw("anim","Window animations")}${rg("anim_ms","Animation length",50,400,"ms")}${sw("mff","Mouse follows focus","Cursor jumps to the focused window")}</div>`,
+hotkeys:()=>`${head("Hotkeys","Super is the Windows key")}
+<div class="seg" style="margin-bottom:14px"><button class="${!D.rawmode?"on":""}" data-mode="0">Cheat sheet</button><button class="${D.rawmode?"on":""}" data-mode="1">Edit</button></div>
+${D.rawmode?`<textarea id="hk" spellcheck="false">${esc(D.raw)}</textarea><p style="margin-top:12px;display:flex;gap:10px;align-items:center"><button class="btn solid" id="hks">Save</button><span class="muted">whkd picks up changes instantly</span></p>`
+:`<div class="card"><table>${D.rows.map(r=>`<tr><td style="width:42%">${r.keys.split("+").map(k=>`<kbd>${esc(k.trim().replace("win","super"))}</kbd>`).join("")}</td><td>${esc(describe(r.cmd))}</td></tr>`).join("")}</table></div>`}`,
+input:()=>`${head("Mouse & Keyboard","Feel and response")}
+<h3>Mouse</h3><div class="card">${rg("mouse_speed","Pointer speed",1,20,"","10 is default")}${sw("accel","Mouse acceleration","Turn off for consistent aim")}${sw("swap","Swap primary button")}</div>
+<h3>Keyboard</h3><div class="card">${rg("kb_delay","Repeat delay",0,3,"","0 = shortest")}${rg("kb_rate","Repeat rate",0,31,"","31 = fastest")}</div>`,
+network:()=>`${head("Network","Connections and addresses")}
+${D.ssid?`<div class="hero"><div class="av">~</div><div><h2>${esc(D.ssid)}</h2><p>Wi-Fi &middot; signal ${esc(D.signal)}</p></div></div>`:""}
+<h3>Active adapters</h3><div class="card">${D.adapters.map(a=>row(esc(a.Name),esc(a.InterfaceDescription),`<span class="muted">${esc(a.LinkSpeed)}</span>`)).join("")||'<div class="empty">None</div>'}</div>
+<h3>IP addresses</h3><div class="card">${D.ips.map(i=>row(esc(i.IPAddress),esc(i.InterfaceAlias),"")).join("")||'<div class="empty">None</div>'}</div>
+${D.profiles.length?`<h3>Saved Wi-Fi</h3><div class="card">${D.profiles.map(p=>row(esc(p),"","")).join("")}</div>`:""}
+<h3>More</h3><div class="grid">${["wifi","bluetooth"].map(k=>`<div class="tile" data-a="open" data-v='"${k}"'>${k}</div>`).join("")}</div>`,
+sound:()=>`${head("Sound & Media","Volume and playback")}
+<div class="card">${row("Volume","",`${btn("&minus;","volume","down")} ${btn("Mute","volume","mute")} ${btn("+","volume","up")}`)}
+${row("Media","Controls whatever is playing",`${btn("Prev","media","prev")} ${btn("Play / Pause","media","play")} ${btn("Next","media","next")}`)}
+${row("Devices and mixer","",btn("Open","open","sound"))}</div>`,
+power:()=>`${head("Power","Performance first")}
+<div class="card">${row("Power plan","",`<div class="seg">${D.plans.map(p=>`<button class="${p.active?"on":""}" data-plan="${p.guid}">${esc(p.name)}</button>`).join("")}</div>`)}${sw("game_mode","Game Mode","Prioritise games, pause updates")}</div>
+<h3>Timers (plugged in)</h3><div class="card">${row("Turn off screen after","",`<select data-sel="monitor_timeout">${[["5",5],["10",10],["15",15],["30",30],["60",60],["Never",0]].map(([l,v])=>`<option value="${v}">${l}${v?" min":""}</option>`).join("")}</select>`)}
+${row("Sleep after","",`<select data-sel="sleep_timeout">${[["15",15],["30",30],["60",60],["120",120],["Never",0]].map(([l,v])=>`<option value="${v}">${l}${v?" min":""}</option>`).join("")}</select>`)}</div>`,
+notifications:()=>`${head("Notifications","Quiet by default")}
+<div class="card">${sw("toasts","Show notifications","Off acts as Do Not Disturb")}${sw("lock_toasts","Show on lock screen")}</div>`,
+privacy:()=>`${head("Privacy","Less noise, less tracking")}
+<div class="card">${sw("ads_id","Advertising ID","Lets apps show personalised ads")}${sw("start_suggest","Suggestions in Start")}${sw("tips","Tips and tricks popups")}${sw("silent_apps","Auto-install suggested apps")}${sw("web_search","Web results in search","Bing inside Start search")}${sw("recent_files","Track recent files")}</div>`,
+startup:()=>`${head("Startup","What launches when you sign in")}
+<div class="card">${D.items.map((s,i)=>`<div class="row"><div class="t">${esc(s.name)}<small>${esc(s.cmd)}</small></div><div class="sw ${s.enabled?"on":""}" data-st="${i}"></div></div>`).join("")||'<div class="empty">Nothing</div>'}</div>`,
+apps:()=>`${head("Apps",`${D.apps.length} installed`)}
+<input type="text" id="af" placeholder="Filter apps" style="margin-bottom:12px">
+<div class="card" id="al">${appRows("")}</div>`,
+storage:()=>`${head("Storage","Space and cleanup")}
+<div class="card">${D.drives.map(d=>row(d.name,`${d.free} free of ${d.total}`,`<div style="width:260px">${pct(d.pct)}</div>`)).join("")}</div>
+<h3>Cleanup</h3><div class="card">${row("Temporary files",`${D.temp} in your temp folder (files older than a day are removed)`,btn("Clean","clean_temp",1,"solid"))}${row("Recycle Bin","Permanently deletes its contents",btn("Empty","recycle",1))}${row("Disk Management","",btn("Open","open","diskmgr"))}</div>`,
+system:()=>`${head("System","Shortcuts to everything else")}
+<div class="grid">${[["display","Display"],["nightlight","Night light"],["bluetooth","Bluetooth"],["printers","Printers"],["defaults","Default apps"],["accounts","Account"],["update","Windows Update"],["devmgr","Devices"],["env","Env variables"],["control","Control Panel"],["taskmgr","Task Manager"],["config","Dotfiles"]].map(([k,l])=>`<div class="tile" data-a="open" data-v='"${k}"'>${l}</div>`).join("")}</div>`
+};
+// ---------------- new pages ----------------
+const KEYNAMES={return:"Enter",space:"Space",tab:"Tab",escape:"Esc",back:"Bksp",delete:"Del",left:"←",right:"→",up:"↑",down:"↓",oem_2:"/",oem_3:"`",oem_4:"[",oem_6:"]",oem_5:"\\",oem_1:";",oem_7:"'",oem_comma:",",oem_period:".",oem_minus:"-",oem_plus:"=",prior:"PgUp",next:"PgDn",snapshot:"PrtSc",win:"Super"};
+const kcap=k=>`<kbd>${esc(KEYNAMES[k]||k)}</kbd>`;
+const combo=s=>s.split("+").map(x=>kcap(x.trim())).join("");
+const swx=(k,l,s)=>`<div class="row"><div class="t">${l}${s?`<small>${s}</small>`:""}</div><div class="sw ${D[k]?"on":""}" data-k="${k}" data-alias="ex_${k}"></div></div>`;
+const selS=(k,opts,cur)=>`<select data-sels="${k}">${opts.map(([v,l])=>`<option value="${esc(v)}" ${v==cur?"selected":""}>${esc(l)}</option>`).join("")}</select>`;
+function actionSelect(i,cur){const g={};D.actions.forEach(a=>(g[a.group]=g[a.group]||[]).push(a));
+  return `<select data-bind="${i}" class="act">${Object.entries(g).map(([n,as])=>`<optgroup label="${n}">${as.map(a=>`<option value="${a.id}" ${a.id==cur?"selected":""}>${esc(a.label)}</option>`).join("")}</optgroup>`).join("")}<option value="custom" ${cur=="custom"?"selected":""}>Custom command...</option></select>`}
+function keyRows(){const dup={};D.binds.forEach(b=>dup[b.keys]=(dup[b.keys]||0)+1);const f=(D.kf||"").toLowerCase();let sec="",h="";
+  D.binds.forEach((b,i)=>{if(b.deleted)return;const lbl=(D.actions.find(a=>a.id==b.action)||{}).label||b.cmd;if(f&&!(b.keys+" "+lbl+" "+b.cmd).toLowerCase().includes(f))return;
+    if(b.section!==sec){sec=b.section;h+=`<div class="ksec">${esc(sec)}</div>`}
+    h+=`<div class="krow ${dup[b.keys]>1?"dup":""}"><button class="kcombo" data-rec="${i}" title="Click to change">${combo(b.keys)}</button>${actionSelect(i,b.action)}
+    ${b.action=="custom"?`<input type="text" class="kcmd" data-cmd="${i}" value="${esc(b.cmd)}" spellcheck="false">`:""}<button class="kdel" data-kdel="${i}" title="Remove">&times;</button></div>`});
+  return h||'<div class="empty">No keybinds match</div>'}
+Object.assign(P,{
+keys:()=>`${head("Keybinds","Click a shortcut to rebind it, pick what it does, then save. Super is the Windows key.")}
+<div class="ktools"><input type="text" id="kf" placeholder="Filter keybinds" value="${esc(D.kf||"")}"><div class="seg"><button class="${!D.rawmode?"on":""}" data-mode="0">Editor</button><button class="${D.rawmode?"on":""}" data-mode="1">Text</button></div>
+<button class="btn" id="kadd">+ Add</button><button class="btn solid" id="ksave">Save</button></div>
+${D.rawmode?`<textarea id="hk" spellcheck="false">${esc(D.raw)}</textarea><p style="margin-top:12px"><button class="btn solid" id="hks">Save text</button></p>`
+:`<div class="card kcard" id="kl">${keyRows()}</div><p class="muted" style="margin:10px 4px">Dashed rows share the same keys. Super+/ shows a cheatsheet anywhere.</p>`}`,
+controlpanel:()=>{const g={};D.items.forEach(c=>(g[c.group]=g[c.group]||[]).push(c));
+  return `${head("Control Panel","Every classic applet and admin tool in one place")}<input type="text" id="cf" placeholder="Search applets" style="margin-bottom:6px">
+  <div id="cl">${Object.entries(g).map(([n,cs])=>`<h3>${n}</h3><div class="grid">${cs.map(c=>`<div class="tile cpl" data-a="cpl" data-v='"${c.id}"' data-name="${esc(c.label.toLowerCase())}">${esc(c.label)}</div>`).join("")}</div>`).join("")}</div>`},
+env:()=>`${head("Environment","Your variables and PATH. New terminals pick changes up")}
+<h3>PATH</h3><div class="card" id="pl">${D.path.map((p,i)=>`<div class="row prow"><code>${esc(p)}</code><div><button class="btn" data-pmv="${i},-1">&uarr;</button> <button class="btn" data-pmv="${i},1">&darr;</button> <button class="btn" data-prm="${i}">&times;</button></div></div>`).join("")}
+<div class="row"><input type="text" id="padd" placeholder="Add a folder, e.g. %USERPROFILE%\\bin"><button class="btn" id="paddb">Add</button><button class="btn solid" id="psave">Save PATH</button></div></div>
+<h3>User variables</h3><div class="card">${D.user.map(e=>`<div class="row"><div class="t" style="flex:0 0 190px"><b style="font-weight:500">${esc(e.name)}</b></div><input type="text" value="${esc(e.value)}" data-env="${esc(e.name)}"><button class="btn" data-envs="${esc(e.name)}">Save</button><button class="btn" data-envd="${esc(e.name)}">&times;</button></div>`).join("")}
+<div class="row"><input type="text" id="en" placeholder="NAME" style="flex:0 0 190px"><input type="text" id="ev" placeholder="value"><button class="btn solid" id="eadd">Add</button></div></div>
+<h3>System variables (read only)</h3><div class="card">${D.system.map(e=>row(esc(e.name),esc(e.value),"")).join("")}</div>`,
+devices:()=>`${head("Devices",`${D.groups.reduce((n,g)=>n+g.items.length,0)} devices`)}
+${D.groups.map(g=>`<h3>${esc(g.cls)}</h3><div class="card">${g.items.map(d=>row(esc(d.name),d.ok?"":"Problem with this device",d.ok?'<span class="muted">OK</span>':'<b>!</b>')).join("")}</div>`).join("")}
+<h3>More</h3><div class="grid"><div class="tile" data-a="cpl" data-v='"devmgr"'>Device Manager</div><div class="tile" data-a="cpl" data-v='"printers"'>Printers</div><div class="tile" data-a="open" data-v='"bluetooth"'>Bluetooth</div></div>`,
+services:()=>`${head("Services",`${D.items.filter(s=>s.running).length} running of ${D.items.length}`)}<input type="text" id="sf" placeholder="Filter services" style="margin-bottom:12px"><div class="card" id="sl">${svcRows("")}</div>
+<p class="muted" style="margin:10px 4px">Starting and stopping services needs admin: ${btn("Open Services","cpl","services")}</p>`,
+fonts:()=>`${head("Fonts",`${D.fonts.length} families`)}<input type="text" id="ff" placeholder="Filter fonts" style="margin-bottom:12px"><div class="fgrid" id="fl">${fontCards("")}</div>`,
+display:()=>`${head("Display","Resolution and refresh rate, per monitor")}
+${D.monitors.map((m,i)=>`<h3>${esc(m.name)}${m.primary?" &middot; primary":""}</h3><div class="card">
+${row("Resolution",`${m.w} x ${m.h} at ${m.x},${m.y}`,`<select id="res${i}">${m.res.map(r=>`<option ${r==m.w+"x"+m.h?"selected":""}>${r}</option>`).join("")}</select>`)}
+${row("Refresh rate",esc(m.gpu),`<select id="hz${i}">${m.rates.map(r=>`<option value="${r}" ${r==m.hz?"selected":""}>${r} Hz</option>`).join("")}</select>`)}
+${row("","",`<button class="btn solid" data-disp="${i}">Apply</button>`)}</div>`).join("")}
+<h3>More</h3><div class="grid"><div class="tile" data-a="open" data-v='"display"'>Scale &amp; layout</div><div class="tile" data-a="open" data-v='"nightlight"'>Night light</div><div class="tile" data-a="cpl" data-v='"color"'>Color profiles</div></div>`,
+time:()=>`${head("Time & Region",esc(D.now))}
+<div class="card">${row("Time zone","",selS("tz",D.zones.map(z=>[z.id,z.label]),D.tz))}
+${sw("clock24","24-hour clock","Taskbar, lock screen and apps")}
+${row("First day of week","",selS("first_day",[["0","Monday"],["6","Sunday"],["5","Saturday"]],D.first_day))}
+${row("Short date","",selS("date_fmt",[["yyyy-MM-dd","2026-12-17"],["dd/MM/yyyy","17/12/2026"],["M/d/yyyy","12/17/2026"],["dd.MM.yyyy","17.12.2026"],["d MMM yyyy","17 Dec 2026"]],D.date_fmt))}</div>
+<h3>More</h3><div class="grid"><div class="tile" data-a="cpl" data-v='"time"'>Date and time</div><div class="tile" data-a="cpl" data-v='"region"'>Region</div></div>`,
+explorer:()=>`${head("File Explorer","Make it work like a proper file manager")}
+<h3>Opening</h3><div class="card">${swx("launch_pc","Open to This PC","Instead of Home")}${swx("sep_process","Each window in its own process","A crash takes down one window, not all")}</div>
+<h3>View</h3><div class="card">${swx("compact","Compact view","Tighter rows")}${swx("full_path","Full path in the title bar")}${swx("ext","Show file extensions")}${swx("hidden","Show hidden files")}${swx("sys_files","Show protected system files")}${swx("checkboxes","Selection checkboxes")}${swx("status_bar","Status bar")}${swx("drive_first","Drive letters before names")}</div>
+<h3>Sidebar</h3><div class="card">${swx("home","Home in the sidebar")}${swx("gallery","Gallery in the sidebar")}${swx("sync_ads","OneDrive and sync provider ads")}</div>
+<h3>Right-click menu</h3><div class="card">${swx("classic_menu","Full right-click menu","Skip the 'Show more options' step")}${swx("ctx","Moonlight entries","Open in yazi, Open bash here, Edit with nano, Copy Linux path")}</div>
+<h3>Apply</h3><div class="card">${row("Restart File Explorer","Some changes need it",btn("Restart","restart_explorer",1,"solid"))}${row("Folder options","",btn("Open","cpl","folders"))}</div>`,
+sound:()=>`${head("Sound","Moonlight's own sound set: every sound made from scratch")}
+<div class="card">${row("Sound scheme","",`<div class="seg">${["Moonlight","Windows","Silent"].map(s=>`<button class="${D.scheme==s?"on":""}" data-pick="sound_scheme" data-val="${s}">${s}</button>`).join("")}</div>`)}</div>
+<h3>Preview</h3><div class="grid">${D.sounds.map(s=>`<div class="tile" data-a="sound_play" data-v='"${s.id}"'>&#9654;&nbsp; ${esc(s.label)}</div>`).join("")}</div>
+<h3>Volume &amp; media</h3><div class="card">${row("Volume","",`${btn("&minus;","volume","down")} ${btn("Mute","volume","mute")} ${btn("+","volume","up")}`)}
+${row("Media","Controls whatever is playing",`${btn("Prev","media","prev")} ${btn("Play / Pause","media","play")} ${btn("Next","media","next")}`)}</div>
+<h3>Devices</h3><div class="card">${D.devices.map(d=>row(esc(d.name),d.ok?"":"Not working","")).join("")}${row("Playback and recording devices","",btn("Open","cpl","sound"))}${row("Volume mixer","",btn("Open","open","sound"))}</div>`});
+const svcRows=f=>D.items.filter(s=>!f||(s.label+" "+s.name).toLowerCase().includes(f)).slice(0,400).map(s=>row(`${s.running?"&#9679;":"&#9675;"}&nbsp; ${esc(s.label)}`,`${esc(s.name)} &middot; ${esc(s.start)}`,s.running?'<span>running</span>':'<span class="muted">stopped</span>')).join("")||'<div class="empty">No match</div>';
+const fontCards=f=>D.fonts.filter(n=>!f||n.toLowerCase().includes(f)).slice(0,240).map(n=>`<div class="fcard"><small>${esc(n)}</small><div style="font-family:'${esc(n)}'">The quick brown fox jumps</div></div>`).join("")||'<div class="empty">No match</div>';
+KEYWORDS.rules="float tile ignore windowrule exclude app always floating";
+// ---------------- packages (.mlt) ----------------
+NAMES.packages="Packages";KEYWORDS.packages="mlt theme themes export share install moonlight file package wallpaper pack sounds";
+I.packages='<path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/>';
+{const o={};for(const k of Object.keys(NAMES)){o[k]=NAMES[k];if(k==="personal")o.packages="Packages"}Object.keys(NAMES).forEach(k=>delete NAMES[k]);Object.assign(NAMES,o)}
+const TK={theme:"Theme",app:"App",wallpapers:"Wallpapers",sounds:"Sounds",keybinds:"Keybinds"};
+P.packages=()=>`${head("Packages",".mlt is Moonlight's own file type: themes, apps, documents and anything else, readable only by Moonlight")}
+<h3>Share your look</h3><div class="card">${row("Export as .mlt","Wallpaper, bar, borders, gaps, cursor, launcher and sounds in one file for friends",`<div style="display:flex;gap:8px"><input type="text" id="xn" placeholder="Name it" value="My Moonlight" style="width:170px"><button class="btn solid" id="xb">Export</button></div>`)}
+${row("Include sounds","Adds about 3 MB",`<div class="sw ${D.xs!==false?"on":""}" id="xs"></div>`)}</div>
+<h3>Themes</h3><div class="grid">${D.starters.map(s=>`<div class="tile pk"><b>${esc(s.name)}</b><small>${esc(s.description)}</small><div style="margin-top:10px">${btn(D.active==s.id?"Active":"Apply","mlt_install",{path:s.path,apply:true},D.active==s.id?"solid":"")}</div></div>`).join("")}</div>
+<h3>Installed</h3><div class="card">${D.installed.map(p=>row(`${esc(p.name)} <kbd>${TK[p.type]||p.type}</kbd>${D.active==p.id?" <kbd>active</kbd>":""}`,esc([p.version&&"v"+p.version,p.author&&"by "+p.author,p.description].filter(Boolean).join(" · ")),
+  `<div style="display:flex;gap:6px">${p.type==="theme"||p.type==="sounds"?btn("Apply","mlt_apply",p.id):""}${btn("Remove","mlt_remove",p.id)}</div>`)).join("")||'<div class="empty">Nothing installed yet. Double-click any .mlt file to install it.</div>'}</div>
+<h3>Make your own</h3><div class="card">${row("Pack anything","Right-click any file or folder in Explorer › Pack into .mlt. In a terminal: moon pack &lt;files&gt; [--password]","")}
+${row("New document","Explorer › New › Moonlight file, or: moon new-doc notes","")}${row("Packages folder","Where installed packages live",btn("Open","mlt_folder",1))}</div>`;
+document.addEventListener("click",async e=>{const t=e.target.closest("#xb,#xs");if(!t)return;
+  if(t.id==="xs"){D.xs=D.xs===false;t.classList.toggle("on");return}
+  t.disabled=true;t.textContent="Exporting...";await set("mlt_export",{name:$("#xn").value.trim()||"My Moonlight",sounds:D.xs!==false});t.disabled=false;t.textContent="Export"});
+P.rules=()=>`${head("Window Rules","Like Hyprland windowrule: pick apps that should always float, or never be tiled")}
+<h3>Your rules</h3><div class="card">${D.rules.map((r,i)=>row(`<kbd>${r.rule}</kbd> ${esc(r.id)}`,`match ${r.kind}`,`<button class="btn" data-rdel="${i}">Remove</button>`)).join("")||'<div class="empty">No rules yet. Add one from the open windows below.</div>'}</div>
+<h3>Open windows</h3><div class="card">${D.windows.map((w,i)=>`<div class="row"><div class="t">${esc(w.exe||w.cls)}<small>${esc(w.title)}</small></div><div style="display:flex;gap:6px"><button class="btn" data-radd="${i},float">Always float</button><button class="btn" data-radd="${i},ignore">Never tile</button></div></div>`).join("")}</div>
+<h3>Add by hand</h3><div class="card"><div class="row"><select id="rk"><option value="exe">exe</option><option value="title">title</option><option value="class">class</option></select><input type="text" id="ri" placeholder="e.g. Spotify.exe"><select id="rr"><option value="float">float</option><option value="ignore">never tile</option></select><button class="btn solid" id="rbtn">Add</button></div></div>
+<h3>Built in</h3><div class="card">${D.builtin.map(b=>row(`<kbd>float</kbd> ${esc(b.id)}`,`match ${b.kind}`,"")).join("")}</div>
+<p class="muted" style="margin:12px 4px">New rules apply right away. Removing one takes effect when tiling restarts: ${btn("Restart tiling","tiling_restart",1)}</p>`;
+document.addEventListener("click",async e=>{const t=e.target.closest("[data-radd],[data-rdel],#rbtn");if(!t)return;
+  if(t.dataset.radd){const [i,rule]=t.dataset.radd.split(",");const w=D.windows[+i];await set("rule_add",w.exe?{kind:"exe",id:w.exe,rule}:{kind:"class",id:w.cls,rule});return go("rules")}
+  if(t.dataset.rdel!==undefined){await set("rule_del",+t.dataset.rdel);return go("rules")}
+  if(t.id==="rbtn"){const id=$("#ri").value.trim();if(!id)return;await set("rule_add",{kind:$("#rk").value,id,rule:$("#rr").value});return go("rules")}});
+// ---------------- native Control Panel pages ----------------
+Object.assign(NAMES,{about:"About",accounts:"Accounts",defaults:"Default Apps",disks:"Disks",firewall:"Firewall",tasks:"Scheduled Tasks",logs:"Event Log",advanced:"Advanced"});
+Object.assign(KEYWORDS,{about:"system info pc name specs bios motherboard restore point recovery dxdiag msinfo",accounts:"users credentials passwords login",
+  defaults:"default apps open with browser pdf",disks:"drives ssd hdd health volumes partitions defrag",firewall:"security network ports",
+  tasks:"task scheduler jobs automatic",logs:"events errors crashes event viewer reliability",advanced:"proxy autoplay sticky keys filter keys accessibility internet options"});
+Object.assign(I,{about:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>',accounts:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  defaults:'<path d="M4 6h16M4 12h10M4 18h7"/><path d="m17 15 2 2 4-4"/>',disks:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="12" r="4"/><path d="M12 12h.01"/>',
+  firewall:'<path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/>',tasks:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 15l2 2 4-4"/>',
+  logs:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',advanced:'<path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'});
+const gb=n=>n?(n/1073741824).toFixed(n>1e11?0:1)+" GB":"";
+Object.assign(P,{
+controlpanel:()=>{const g={};D.items.forEach(c=>(g[c.group]=g[c.group]||[]).push(c));
+  return `${head("Control Panel","Everything opens right here. ↗ marks the few admin tools that open their own window")}<input type="text" id="cf" placeholder="Search applets" style="margin-bottom:6px">
+  <div id="cl">${Object.entries(g).map(([n,cs])=>`<h3>${n}</h3><div class="grid">${cs.map(c=>c.page?`<div class="tile cpl" data-p="${c.page}" data-name="${esc(c.label.toLowerCase())}">${esc(c.label)}</div>`
+    :`<div class="tile cpl" data-a="cpl" data-v='"${c.id}"' data-name="${esc(c.label.toLowerCase())}" title="Opens the Windows tool">${esc(c.label)} &#8599;</div>`).join("")}</div>`).join("")}</div>`},
+about:()=>`${head("About",esc(D.name||""))}
+<div class="hero"><div class="av logo">${document.querySelector(".brand img").outerHTML}</div><div><h2>${esc(D.os||"Windows")}</h2><p>Version ${esc(D.ver)} &middot; build ${esc(D.build)} &middot; Moonlight</p><p>Installed ${esc(D.installed)} &middot; booted ${esc(D.boot)}</p></div></div>
+<h3>Hardware</h3><div class="card">${row("Processor",`${D.cores} cores, ${D.threads} threads`,esc(D.cpu))}${row("Memory","",`${D.ram} GB`)}
+${(D.gpus||[]).map(g=>row("Graphics",`driver ${esc(g.DriverVersion)}`,esc(g.Name))).join("")}${row("Motherboard","",esc(D.board))}${row("BIOS","",esc(D.bios))}${row("Computer",esc(D.name),esc(D.model))}</div>
+<h3>Restore points</h3><div class="card">${(D.restore||[]).map(r=>row(esc(r.Description),esc(r.when),"")).join("")||'<div class="empty">None visible (listing them needs admin)</div>'}
+${row("System Protection","Create or roll back to a restore point",btn("Open","cpl","protect"))}</div>`,
+accounts:()=>`${head("Accounts",`Signed in as ${esc(D.me)}${D.admin?" &middot; administrator":""}`)}
+<h3>Users on this PC</h3><div class="card">${D.users.map(u=>row(esc(u.Name),esc([u.Description,u.last&&"last sign-in "+u.last].filter(Boolean).join(" · ")),u.Enabled?"<span>active</span>":'<span class="muted">disabled</span>')).join("")}</div>
+<h3>Saved credentials</h3><div class="card">${D.creds.map(c=>row(esc(c.target.replace(/^.*?target=/,"")),esc([c.type,c.user].filter(Boolean).join(" · ")),btn("Remove","cred_del",c.target))).join("")||'<div class="empty">None</div>'}</div>
+<h3>More</h3><div class="grid"><div class="tile" data-a="open" data-v='"accounts"'>Your Microsoft account</div></div>`,
+logs:()=>`${head("Event Log","Errors and warnings from the last 3 days")}<div class="card">${D.events.map(e=>row(`<kbd>${esc((e.LevelDisplayName||"").toLowerCase())}</kbd> ${esc(e.ProviderName)}`,esc(e.msg),`<span class="muted">${esc(e.t)}</span>`)).join("")||'<div class="empty">Nothing went wrong recently</div>'}</div>`,
+tasks:()=>`${head("Scheduled Tasks",`${D.tasks.length} tasks (Windows' own are hidden)`)}<div class="card">${D.tasks.map((t,i)=>`<div class="row"><div class="t">${esc(t.TaskName)}<small>${esc([t.what,t.author].filter(Boolean).join(" · "))}</small></div><div class="sw ${t.state!=="Disabled"?"on":""}" data-task="${i}"></div></div>`).join("")||'<div class="empty">None</div>'}</div>`,
+disks:()=>`${head("Disks","Drives, health and space")}
+<h3>Drives</h3><div class="card">${D.disks.map(d=>row(esc(d.FriendlyName),esc([d.MediaType,d.BusType].filter(Boolean).join(" · ")),`<span>${esc(d.HealthStatus)} &middot; ${gb(d.Size)}</span>`)).join("")}</div>
+<h3>Volumes</h3><div class="card">${D.volumes.map(v=>row(`${esc(v.DriveLetter)}: ${esc(v.FileSystemLabel||"")}`,`${gb(v.SizeRemaining)} free of ${gb(v.Size)} &middot; ${esc(v.FileSystem)} &middot; ${esc(v.HealthStatus)}`,`<div style="width:220px">${pct(v.pct)}</div>`)).join("")}</div>
+<h3>Tools</h3><div class="grid"><div class="tile" data-a="cpl" data-v='"disk"'>Partitions &#8599;</div><div class="tile" data-a="cpl" data-v='"defrag"'>Optimize drives &#8599;</div><div class="tile" data-p="storage">Clean up</div></div>`,
+defaults:()=>`${head("Default Apps","What opens what")}<div class="card">${D.defaults.map(d=>row(esc(d.label),esc(d.key),`<span>${esc(d.app)}</span>`)).join("")}</div>
+<p class="muted" style="margin:10px 4px">Windows only lets its own settings change defaults: ${btn("Change defaults","open","defaults")}</p>`,
+firewall:()=>`${head("Firewall",`${D.rules} rules active`)}<div class="card">${D.profiles.map(p=>`<div class="row"><div class="t">${esc(p.Name)} network<small>incoming: ${esc((p.inbound||"").toLowerCase())}</small></div><div class="sw ${p.Enabled?"on":""}" data-fw="${esc(p.Name)}"></div></div>`).join("")}</div>
+<p class="muted" style="margin:10px 4px">Changing the firewall asks for admin approval.</p>`,
+advanced:()=>`${head("Advanced","Internet options, AutoPlay and accessibility hotkeys")}
+<h3>Proxy</h3><div class="card">${sw("proxy_on","Use a proxy server")}<div class="row"><div class="t">Proxy address<small>host:port</small></div><input type="text" id="px" value="${esc(D.proxy)}" style="width:220px"><button class="btn" id="pxs">Save</button></div></div>
+<h3>AutoPlay</h3><div class="card">${sw("autoplay","AutoPlay for drives and media","Ask what to do when you plug something in")}</div>
+<h3>Accessibility hotkeys</h3><div class="card">${sw("sticky","Sticky Keys shortcut","Shift five times. Off stops the popup mid-game")}${sw("filter","Filter Keys shortcut","Hold right Shift for 8 seconds")}${sw("toggle","Toggle Keys shortcut","Hold Num Lock for 5 seconds")}</div>`});
+document.addEventListener("click",async e=>{const t=e.target.closest("[data-task],[data-fw],#pxs");if(!t)return;
+  if(t.dataset.task!==undefined){const k=D.tasks[+t.dataset.task];const on=k.state==="Disabled";await set("task_toggle",{name:k.TaskName,path:k.TaskPath,on});k.state=on?"Ready":"Disabled";t.classList.toggle("on",on);return}
+  if(t.dataset.fw){const on=!t.classList.contains("on");return set("firewall",{name:t.dataset.fw,on})}
+  if(t.id==="pxs")return set("proxy",$("#px").value)});
+// ---------------- Moonlight Setup ----------------
+{const o={setup:"Setup"};Object.assign(o,NAMES);Object.keys(NAMES).forEach(k=>delete NAMES[k]);Object.assign(NAMES,o)}
+KEYWORDS.setup="setup wizard first run debloat bloatware remove apps optimize performance gaming battery install";
+I.setup='<path d="M12 2 4 6v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10V6z"/><path d="m9 12 2 2 4-4"/>';
+P.setup=()=>{const C=D.choice=D.choice||{profile:"gaming",clock24:false,theme:"",bloat:D.bloat.filter(b=>b.rec).map(b=>b.id),admin:D.admin.filter(a=>!a.on&&a.default).map(a=>a.id)};
+  const seg=(k,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button class="${String(C[k])===String(v)?"on":""}" data-su="${k}" data-val="${esc(v)}">${esc(l)}</button>`).join("")}</div>`;
+  return `${head("Moonlight Setup",D.done?"Already set up. Run it again any time to change things":"Pick what you want. One click applies it all")}
+<h3>Look</h3><div class="card">${row("Theme","Wallpaper, bar, borders and sounds",seg("theme",[["","Keep mine"],...D.themes.map(t=>[t.path,t.name])]))}
+${row("Clock","On the bar and across Windows",seg("clock24",[[false,"12-hour"],[true,"24-hour"]]))}</div>
+<h3>Performance</h3><div class="card">${row("Profile",esc(D.profiles[C.profile]),seg("profile",[["gaming","Gaming"],["balanced","Balanced"],["battery","Battery"]]))}</div>
+<h3>Remove preinstalled apps</h3><div class="card"><div class="chips">${D.bloat.map(b=>`<button class="chip ${C.bloat.includes(b.id)?"on":""}" data-bl="${esc(b.id)}" title="${b.rec?"Recommended":"You might use this"}">${esc(b.name)}${b.rec?"":" *"}</button>`).join("")||'<div class="empty">Nothing left to remove. Clean already</div>'}</div>
+${D.bloat.length?`<p class="muted" style="padding:0 18px 14px">* left unticked because people often use it. Anything removed can be reinstalled from the Store.</p>`:""}</div>
+<h3>Extras and privacy (one admin Yes)</h3><div class="card">${D.admin.map(a=>`<div class="row"><div class="t">${esc(a.label)}${a.detail?`<small>${esc(a.detail)}</small>`:""}</div>${a.on?'<span class="muted">already on</span>':`<div class="sw ${C.admin.includes(a.id)?"on":""}" data-ad="${a.id}"></div>`}</div>`).join("")}</div>
+<p style="margin:18px 0 6px;display:flex;gap:12px;align-items:center"><button class="btn solid" id="surun" style="padding:11px 26px;font-size:14px">Apply setup</button><span class="muted" id="sulog"></span></p>`};
+document.addEventListener("click",async e=>{const t=e.target.closest("[data-su],[data-bl],[data-ad],#surun");if(!t||page!=="setup")return;const C=D.choice;
+  if(t.dataset.su){let v=t.dataset.val;if(t.dataset.su==="clock24")v=v==="true";C[t.dataset.su]=v;return render()}
+  if(t.dataset.bl){const i=C.bloat.indexOf(t.dataset.bl);i<0?C.bloat.push(t.dataset.bl):C.bloat.splice(i,1);t.classList.toggle("on");return}
+  if(t.dataset.ad){const i=C.admin.indexOf(t.dataset.ad);i<0?C.admin.push(t.dataset.ad):C.admin.splice(i,1);t.classList.toggle("on");return}
+  if(t.id==="surun"){t.disabled=true;t.textContent="Applying...";const r=await set("setup_run",C);t.textContent=r.error?"Try again":"Done";t.disabled=false;$("#sulog").textContent=(r.log||[]).join(" · ")}});
+// key recorder
+const CODEMAP={Enter:"return",Space:"space",Tab:"tab",Escape:"escape",Backspace:"back",Delete:"delete",Insert:"insert",Home:"home",End:"end",PageUp:"prior",PageDown:"next",ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down",Slash:"oem_2",Backquote:"oem_3",BracketLeft:"oem_4",BracketRight:"oem_6",Backslash:"oem_5",Semicolon:"oem_1",Quote:"oem_7",Comma:"oem_comma",Period:"oem_period",Minus:"oem_minus",Equal:"oem_plus",PrintScreen:"snapshot"};
+function codeName(e){const c=e.code;let m;if(m=c.match(/^Key([A-Z])$/))return m[1].toLowerCase();if(m=c.match(/^Digit(\d)$/))return m[1];if(m=c.match(/^Numpad(\d)$/))return "numpad"+m[1];if(/^F\d+$/.test(c))return c.toLowerCase();return CODEMAP[c]||null}
+function recorder(i){const b=D.binds[i];const mods=new Set(b.keys.split("+").map(s=>s.trim()).filter(s=>["win","ctrl","shift","alt"].includes(s)));let key=b.keys.split("+").pop().trim();
+  const ov=document.createElement("div");ov.className="modal";const draw=()=>{ov.innerHTML=`<div class="mbox"><h2>Rebind</h2><p class="muted">Toggle modifiers, then press the key. Super can't be captured while Moonlight is running, so toggle it here.</p>
+  <div class="mods">${["win","ctrl","shift","alt"].map(m=>`<button class="btn ${mods.has(m)?"solid":""}" data-mod="${m}">${m=="win"?"Super":m[0].toUpperCase()+m.slice(1)}</button>`).join("")}</div>
+  <div class="kprev">${combo([...["win","ctrl","shift","alt"].filter(m=>mods.has(m)),key].join(" + "))}</div><p style="display:flex;gap:10px;justify-content:flex-end"><button class="btn" data-mx="0">Cancel</button><button class="btn solid" data-mx="1">Done</button></p></div>`};draw();
+  const onkey=e=>{e.preventDefault();e.stopPropagation();const n=codeName(e);if(!n)return;key=n;["ctrl","shift","alt"].forEach(m=>{if(e[m+"Key"])mods.add(m)});draw()};
+  ov.addEventListener("click",e=>{const t=e.target.closest("[data-mod],[data-mx]");if(!t)return;if(t.dataset.mod){mods.has(t.dataset.mod)?mods.delete(t.dataset.mod):mods.add(t.dataset.mod);draw();return}
+    document.removeEventListener("keydown",onkey,true);ov.remove();if(t.dataset.mx==="1"){b.keys=[...["win","ctrl","shift","alt"].filter(m=>mods.has(m)),key].join(" + ");$("#kl").innerHTML=keyRows()}});
+  document.addEventListener("keydown",onkey,true);document.body.appendChild(ov)}
+function keepDisplay(prev){return new Promise(res=>{let n=15;const ov=document.createElement("div");ov.className="modal";
+  const draw=()=>ov.innerHTML=`<div class="mbox"><h2>Keep this display setting?</h2><p class="muted">Reverting in ${n}s</p><p style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px"><button class="btn" data-k2="0">Revert</button><button class="btn solid" data-k2="1">Keep</button></p></div>`;draw();
+  const t=setInterval(()=>{n--;if(n<=0){clearInterval(t);ov.remove();res(false)}else draw()},1000);
+  ov.addEventListener("click",e=>{const b=e.target.closest("[data-k2]");if(!b)return;clearInterval(t);ov.remove();res(b.dataset.k2==="1")});document.body.appendChild(ov)})}
+document.addEventListener("click",async e=>{const t=e.target.closest("[data-rec],[data-kdel],#kadd,#ksave,[data-pmv],[data-prm],#paddb,#psave,[data-envs],[data-envd],#eadd,[data-disp]");if(!t)return;
+  if(t.dataset.rec!==undefined)return recorder(+t.dataset.rec);
+  if(t.dataset.kdel!==undefined){D.binds[+t.dataset.kdel].deleted=true;$("#kl").innerHTML=keyRows();return}
+  if(t.id==="kadd"){const last=D.binds.filter(b=>!b.deleted).pop();D.binds.push({keys:"win + shift + n",action:"none",cmd:"$null",section:"Custom"});$("#kl").innerHTML=keyRows();recorder(D.binds.length-1);return}
+  if(t.id==="ksave"){const r=await set("keys_save",D.binds.filter(b=>!b.deleted).map(b=>({keys:b.keys,cmd:b.cmd,section:b.section})));if(!r.error){const n=await get("keys");Object.assign(D,n);render()}return}
+  if(t.dataset.pmv){const [i,d]=t.dataset.pmv.split(",").map(Number);const j=i+d;if(j<0||j>=D.path.length)return;[D.path[i],D.path[j]]=[D.path[j],D.path[i]];return render()}
+  if(t.dataset.prm!==undefined){D.path.splice(+t.dataset.prm,1);return render()}
+  if(t.id==="paddb"){const v=$("#padd").value.trim();if(v){D.path.push(v);render()}return}
+  if(t.id==="psave")return set("path_set",D.path);
+  if(t.dataset.envs)return set("env_set",{name:t.dataset.envs,value:document.querySelector(`[data-env="${CSS.escape(t.dataset.envs)}"]`).value});
+  if(t.dataset.envd){if(!confirm("Remove "+t.dataset.envd+"?"))return;await set("env_del",t.dataset.envd);return go("env")}
+  if(t.id==="eadd"){const n=$("#en").value.trim();if(!n)return;await set("env_set",{name:n,value:$("#ev").value});return go("env")}
+  if(t.dataset.disp!==undefined){const m=D.monitors[+t.dataset.disp];const [w,h]=$("#res"+t.dataset.disp).value.split("x").map(Number);const hz=+$("#hz"+t.dataset.disp).value;
+    const r=await set("display_mode",{device:m.device,w,h,hz});if(r.error)return;if(!await keepDisplay())await set("display_mode",{device:m.device,w:m.w,h:m.h,hz:m.hz});return go("display")}});
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset.bind!==undefined){const b=D.binds[+t.dataset.bind];b.action=t.value;const a=D.actions.find(x=>x.id==t.value);if(a)b.cmd=a.cmd;$("#kl").innerHTML=keyRows()}
+  if(t.dataset.cmd!==undefined)D.binds[+t.dataset.cmd].cmd=t.value;if(t.dataset.sels)set(t.dataset.sels,t.value)});
+document.addEventListener("input",e=>{const t=e.target;if(t.id==="kf"){D.kf=t.value;$("#kl")&&($("#kl").innerHTML=keyRows())}if(t.dataset.cmd!==undefined)D.binds[+t.dataset.cmd].cmd=t.value;
+  if(t.id==="cf"){const q=t.value.toLowerCase();document.querySelectorAll(".cpl").forEach(c=>c.style.display=c.dataset.name.includes(q)?"":"none")}
+  if(t.id==="sf")$("#sl").innerHTML=svcRows(t.value.toLowerCase());if(t.id==="ff")$("#fl").innerHTML=fontCards(t.value.toLowerCase())});
+function describe(c){const m=[[/settings_app/,"Open this Settings app"],[/ms-settings/,"Open Windows Settings"],[/Flow\.Launcher/,"App launcher"],[/Start-Process wt/,"Open terminal"],[/Start-Process explorer/,"Open file manager"],[/https?:/,"Open web browser"],[/Start-Process code/,"Open VS Code"],[/notepad/,"Open Notepad"],[/^\$null/,"Disabled (blocks Windows menu)"],[/komorebic close/,"Close window"],[/toggle-float/,"Toggle floating"],[/toggle-monocle/,"Fullscreen (monocle)"],[/toggle-maximize/,"Maximize"],[/cycle-layout/,"Next layout"],[/retile/,"Retile windows"],[/reload-configuration/,"Reload tiling config"],[/komorebic stop/,"Exit tiling"],[/toggle-pause/,"Pause tiling"],[/cycle-workspace previous/,"Previous workspace"],[/cycle-workspace next/,"Next workspace"],[/cycle-focus/,"Cycle focus"]];
+  for(const [re,l] of m)if(re.test(c))return l;let x;
+  if(x=c.match(/komorebic focus-workspace (\d+)/))return "Go to workspace "+(+x[1]+1);
+  if(x=c.match(/komorebic move-to-workspace (\d+)/))return "Send window to workspace "+(+x[1]+1);
+  if(x=c.match(/komorebic focus (\w+)/))return "Focus "+x[1];if(x=c.match(/komorebic move (\w+)/))return "Move window "+x[1];
+  if(x=c.match(/resize-axis (\w+) (\w+)/))return (x[2]=="increase"?"Grow ":"Shrink ")+x[1];return c}
+const appRows=f=>D.apps.filter(a=>!f||a.name.toLowerCase().includes(f)||a.pub.toLowerCase().includes(f)).slice(0,300).map(a=>`<div class="row"><div class="t">${esc(a.name)}<small>${esc([a.pub,a.ver,a.size].filter(Boolean).join(" · "))}</small></div>${btn("Uninstall","uninstall",a.id)}</div>`).join("")||'<div class="empty">No match</div>';
+function nav(){const q=$("#q").value.toLowerCase();$("#links").innerHTML=Object.keys(NAMES).filter(k=>!q||NAMES[k].toLowerCase().includes(q)||(KEYWORDS[k]||"").includes(q)).map(k=>`<a data-p="${k}" class="${k==page?"on":""}"><svg viewBox="0 0 24 24">${I[k]}</svg>${NAMES[k]}</a>`).join("")}
+async function go(p){page=p;localStorage.setItem("page",p);nav();clearInterval(liveT);
+  if(p==="hotkeys"){page=p="keys";localStorage.setItem("page",p);nav()}
+  if(p!=="system"){const keep=D.rawmode;D=await get(p);D.rawmode=keep&&p==="keys"}else D={};
+  render();if(p==="overview"){tick();liveT=setInterval(tick,1500)}}
+function render(){$("#m").innerHTML=P[page]();$("#m").style.animation="none";$("#m").offsetHeight;$("#m").style.animation=""}
+async function tick(){const l=await fetch("/api/live",{headers:{"X-Token":T}}).then(r=>r.json());if(!$("#lc"))return;
+  $("#lc").textContent=l.cpu+"%";$("#lcb").style.width=l.cpu+"%";$("#lm").textContent=l.ram+"%";$("#lmb").style.width=l.ram+"%";$("#lu").textContent=l.uptime;$("#lr").textContent=l.ram_used}
+document.addEventListener("click",async e=>{const t=e.target.closest("[data-k],[data-a],[data-p],[data-st],[data-w],[data-plan],[data-mode],[data-pick],[data-bw],#hks");if(!t)return;
+  if(t.dataset.p)return go(t.dataset.p);
+  if(t.dataset.k){const k=t.dataset.alias||t.dataset.k;D[t.dataset.k]=!D[t.dataset.k];t.classList.toggle("on");await set(k,D[t.dataset.k]);return}
+  if(t.dataset.pick){t.parentNode.querySelectorAll("button").forEach(b=>b.classList.remove("on"));t.classList.add("on");D[t.dataset.pick]=t.dataset.val;return set(t.dataset.pick,t.dataset.val)}
+  if(t.dataset.bw!==undefined){const w=D.widgets[t.dataset.bw];w.on=!w.on;t.classList.toggle("on");return set("bar_widget",{id:w.id,on:w.on})}
+  if(t.dataset.st!==undefined){const s=D.items[t.dataset.st];s.enabled=!s.enabled;t.classList.toggle("on");return set("startup",s)}
+  if(t.dataset.w){document.querySelectorAll(".walls img").forEach(i=>i.classList.remove("cur"));t.classList.add("cur");return set("wallpaper",t.dataset.w)}
+  if(t.dataset.plan){t.parentNode.querySelectorAll("button").forEach(b=>b.classList.remove("on"));t.classList.add("on");return set("plan",t.dataset.plan)}
+  if(t.dataset.mode!==undefined){D.rawmode=t.dataset.mode==="1";return render()}
+  if(t.id==="hks"){await set("hotkeys",$("#hk").value);const n=await get(page);Object.assign(D,n);return render()}
+  if(t.dataset.a==="__gen"){await set("gen_wallpaper",[+$("#g1").value,+$("#g2").value]);return go("appearance")}
+  if(t.dataset.a==="uninstall"&&!confirm("Uninstall this app?"))return;
+  if((t.dataset.a==="recycle")&&!confirm("Permanently empty the Recycle Bin?"))return;
+  if(t.dataset.a==="mlt_remove"&&!confirm("Remove this package?"))return;
+  await set(t.dataset.a,JSON.parse(t.dataset.v));if(t.dataset.a==="clean_temp"&&page==="storage")go("storage");if(t.dataset.a.startsWith("mlt_")&&t.dataset.a!=="mlt_folder"&&page==="packages")go("packages")});
+document.addEventListener("input",e=>{if(e.target.dataset.r){e.target.nextElementSibling.textContent=e.target.value+(e.target.nextElementSibling.textContent.replace(/[\d]/g,""))}if(e.target.id==="af")$("#al").innerHTML=appRows(e.target.value.toLowerCase())});
+// Moonlight VPN page: country + per-app rules
+const vpnApps=()=>(D.apps||[]).map(a=>({exe:a.exe,country:a.country}));
+document.addEventListener("change",async e=>{const t=e.target;if(t.dataset.vpncountry!==undefined){await set("vpn_country",t.value);D.country=t.value}
+ if(t.dataset.vpnapp!==undefined){const l=vpnApps();l[+t.dataset.vpnapp].country=t.value;await set("vpn_apps",l);go("vpn")}});
+document.addEventListener("click",async e=>{const t=e.target;if(t.dataset.vpndel!==undefined){const l=vpnApps();l.splice(+t.dataset.vpndel,1);await set("vpn_apps",l);go("vpn")}
+ if(t.id==="vpnadd"){const x=$("#vpnexe").value.trim();if(!x)return;const l=vpnApps();if(!l.some(a=>a.exe.toLowerCase()===x.toLowerCase()))l.push({exe:x.toLowerCase().endsWith(".exe")?x:x+".exe",country:"us"});await set("vpn_apps",l);go("vpn")}});
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset.r){D[t.dataset.r]=+t.value;set(t.dataset.r,+t.value)}if(t.dataset.sel)set(t.dataset.sel,["layout","engine"].includes(t.dataset.sel)?t.value:+t.value)});
+$("#q").addEventListener("input",nav);$("#q").addEventListener("keydown",e=>{if(e.key==="Enter"){const a=$("#links a");if(a)go(a.dataset.p)}});
+document.addEventListener("keydown",e=>{if(e.ctrlKey&&e.key==="k"){e.preventDefault();$("#q").focus();$("#q").select()}if(e.key==="Escape"&&!document.querySelector(".modal")){const q=$("#q");if(document.activeElement===q&&q.value){q.value="";nav();return}set("hide_window",1,true)}});
+// ---------------- Moonlight: Update + Revert ----------------
+Object.assign(NAMES,{update:"Update",revert:"Revert to Windows"});
+Object.assign(KEYWORDS,{update:"update upgrade new version release github download",revert:"revert uninstall remove restore windows normal back undo"});
+Object.assign(I,{update:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M12 8v5l3 2"/>',
+  revert:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>'});
+Object.assign(P,{
+update:()=>`${head("Update",`Moonlight ${esc(D.version)}`)}
+<div class="card">${row(D.newer?`Moonlight ${esc(D.latest)} is available`:(D.latest?"You're up to date":"Check for a new version"),
+  D.error?esc(D.error):(D.checked?`Last checked ${esc(D.checked.replace("T"," "))}`:"Updates come from GitHub releases"),
+  btn("Check now","update_check",1)+(D.newer?" "+btn("Update now","update_install",1,"pri"):""))}
+${row("Check every day","A small note appears when a new version is out",`<div class="sw ${D.update_auto_sw?"on":""}" data-k="update_auto_sw" data-alias="update_auto"></div>`)}
+${row("Update source",D.repo?`github.com/${esc(D.repo)}`:"Not set yet: the GitHub repo you publish releases to",`<input type="text" id="urepo" placeholder="owner/moonlight" value="${esc(D.repo)}" style="width:200px"> ${btn("Save","__urepo",0)}`)}</div>
+${D.newer&&D.notes?`<h3>What's new in ${esc(D.latest)}</h3><div class="card"><pre style="white-space:pre-wrap;margin:0;font:13px/1.5 inherit;color:var(--dim)">${esc(D.notes)}</pre></div>`:""}
+<h3>Publishing an update</h3><div class="card">${row("1. Build","Run build-installer.ps1: it makes dist\\Moonlight-Setup.zip (+ .sha256) and bumps nothing else","")}
+${row("2. Release","On GitHub: new release, tag v + the VERSION number (e.g. v2.1.0), attach Moonlight-Setup.zip and .sha256","")}
+${row("3. Done","Everyone's Moonlight finds it within a day (or right away with Check now)","")}</div>`,
+revert:()=>`${head("Revert to Windows","Remove Moonlight and put Windows back exactly as it was")}
+<div class="card">${row("What comes back","Windows taskbar and Start, light theme, normal wallpaper, cursor and sounds, Windows snapping, notification pop-ups, Explorer defaults","")}
+${row("What is kept","All your files, apps and games. Desktop icons are moved back to the desktop.","")}
+${row("What is removed","Moonlight, its bar and tiling, keybinds, its file types and right-click entries, the Linux commands","")}
+${row("Admin prompt","None, unless an older Moonlight made admin changes on this PC","")}</div>
+<div class="card">${row("Revert now","A window shows every step. You can reinstall Moonlight any time with Moonlight-Setup.exe",btn("Revert to Windows","revert_now",1,"danger"))}</div>`});
+document.addEventListener("click",async e=>{const t=e.target.closest("[data-a]");if(!t)return;
+  if(t.dataset.a==="__whkey"){e.stopImmediatePropagation();await set("wh_key",$("#whkey").value);return go("appearance")}
+if(t.dataset.a==="__urepo"){e.stopImmediatePropagation();await set("update_repo",$("#urepo").value);return go("update")}
+  if(t.dataset.a==="revert_now"&&!confirm("Remove Moonlight and go back to normal Windows?\n\nYour files and apps are kept."))e.stopImmediatePropagation();
+  if(t.dataset.a==="update_check"){e.stopImmediatePropagation();t.textContent="Checking...";await set("update_check",1);return go("update")}},true);
+if(location.hash.length>1&&P[location.hash.slice(1)])page=location.hash.slice(1);
+nav();go(page);
+setInterval(async()=>{const r=await fetch("/api/goto",{headers:{"X-Token":T}}).then(r=>r.json()).catch(()=>({}));if(r.page&&P[r.page]&&r.page!==page)go(r.page)},800);
+</script></body></html>

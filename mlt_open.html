@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Moonlight Opener</title><link rel="icon" type="image/png" href="/favicon.png">
+<style>
+:root{--bg:#060606;--card:#0f0f0f;--card2:#141414;--line:#1f1f1f;--line2:#2a2a2a;--fg:#e8e8e8;--dim:#7d7d7d;--hi:#fff}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--fg);font:13.5px "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{display:flex;flex-direction:column;padding:22px 28px 18px;animation:in .18s ease}
+@keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:#222;border-radius:4px}
+.top{display:flex;gap:16px;align-items:center;margin-bottom:16px}
+.pic{width:56px;height:56px;border-radius:14px;border:1px solid var(--line2);background:#0b0b0b center/cover no-repeat;flex:none;display:grid;place-items:center}
+.pic.wide{width:132px;height:74px}.pic img{width:34px;height:34px}
+h1{font-size:21px;font-weight:600;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{color:var(--dim);margin-top:3px}
+.badge{display:inline-block;border:1px solid var(--line2);border-radius:20px;padding:1px 9px;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#bbb;margin-right:6px}
+.desc{color:#bdbdbd;margin:0 2px 12px;line-height:1.5}
+h3{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1.2px;color:var(--dim);margin:4px 0 8px 2px}
+.list{flex:1;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;min-height:0}
+.r{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:9px 16px;border-bottom:1px solid var(--line)}.r:last-child{border:0}
+.r b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.r span{color:var(--dim);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%}
+.r.f{cursor:pointer}.r.f:hover{background:var(--card2)}.r.f:hover span{color:var(--fg)}
+.warn{margin-top:12px;border:1px solid #3a3a3a;border-radius:12px;padding:10px 14px;color:#ddd;background:#121212}.warn p+p{margin-top:4px}
+.foot{display:flex;align-items:center;gap:10px;margin-top:14px}.foot .sp{flex:1;color:var(--dim);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn{background:var(--card2);color:var(--fg);border:1px solid var(--line2);border-radius:10px;padding:8px 16px;font:inherit;cursor:pointer;transition:all .12s;white-space:nowrap}
+.btn:hover{background:var(--hi);color:#000;border-color:var(--hi)}
+.btn.solid{background:var(--hi);color:#000;border-color:var(--hi)}.btn.solid:hover{background:#cfcfcf}
+.btn:disabled{opacity:.4;pointer-events:none}
+.center{flex:1;display:grid;place-items:center;text-align:center;color:var(--dim)}
+.center h2{color:var(--fg);font-size:20px;font-weight:600;margin:14px 0 6px}
+input[type=password]{background:var(--card2);color:var(--fg);border:1px solid var(--line2);border-radius:10px;padding:9px 12px;font:inherit;outline:none;width:260px}
+.spin{width:28px;height:28px;border:2px solid #333;border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite;margin:0 auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+/* editor */
+.ed{flex:1;display:flex;min-height:0;gap:12px}
+textarea{flex:1;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:14px;padding:18px 20px;font:14px/1.65 "JetBrainsMono Nerd Font","Cascadia Mono",Consolas,monospace;outline:none;resize:none}
+textarea:focus{border-color:var(--line2)}
+.pv{flex:1;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 24px;line-height:1.65;display:none}
+.pv h1{font-size:24px;margin:6px 0 10px}.pv h2{font-size:19px;margin:14px 0 8px}.pv h3{font-size:15px;text-transform:none;letter-spacing:0;color:var(--fg);margin:12px 0 6px}
+.pv p{margin:0 0 10px}.pv code{background:#1a1a1a;border-radius:5px;padding:1px 5px;font:12.5px Consolas,monospace}.pv pre{background:#111;border:1px solid var(--line);border-radius:10px;padding:12px;margin:0 0 10px;overflow:auto}
+.pv ul{margin:0 0 10px 22px}.pv a{color:#fff}.pv blockquote{border-left:2px solid #444;padding-left:12px;color:#bbb;margin:0 0 10px}
+.split .pv{display:block}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#fff;margin-right:6px;vertical-align:1px;opacity:0;transition:opacity .2s}.dirty .dot{opacity:1}
+</style></head><body><div class="center"><div><div class="spin"></div></div></div>
+<script>
+const closeWin=()=>{try{if(window.pywebview&&window.pywebview.api)return window.pywebview.api.close()}catch(e){}window.close()};
+const T="__TOKEN__";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const size=n=>n>1048576?(n/1048576).toFixed(1)+" MB":n>1024?Math.round(n/1024)+" KB":n+" B";
+const KIND={document:"Document",files:"Files",app:"App",theme:"Theme",wallpapers:"Wallpaper pack",sounds:"Sound pack",keybinds:"Keybinds"};
+const LOCK='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" style="vertical-align:-2px"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+let D,dirty=false;
+async function post(key,value){const r=await fetch("/api/set",{method:"POST",headers:{"X-Token":T},body:JSON.stringify({key,value})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);return j}
+async function load(){D=await fetch("/api/page?p=mlt",{headers:{"X-Token":T}}).then(r=>r.json());view()}
+const head=(extra="")=>`<div class="top"><div class="pic ${D.icon?"wide":""}" id="pic"><img src="/logo.svg"></div><div style="min-width:0"><h1>${esc(D.name)}</h1>
+  <div class="meta"><span class="badge">${KIND[D.type]||D.type}</span>${D.locked?LOCK+" locked &middot; ":""}${D.version?"v"+esc(D.version)+" &middot; ":""}${D.author?"by "+esc(D.author)+" &middot; ":""}${D.type==="document"?(D.saved?"saved "+esc(D.saved):"Moonlight document"):size(D.size)+", "+D.files+" file"+(D.files==1?"":"s")}${extra}</div></div></div>`;
+function icon(){if(!D.icon)return;const i=new Image();i.onload=()=>{const p=$("#pic");p.innerHTML="";p.style.backgroundImage=`url(${i.src})`};i.src="/api/mlt-icon?t="+T+"&r="+Date.now()}
+function fail(title,msg){document.body.innerHTML=`<div class="center"><div><h2>${esc(title)}</h2><p>${esc(msg)}</p><p style="margin-top:18px"><button class="btn" onclick="closeWin()">Close</button></p></div></div>`}
+function view(){
+  if(!D.ok&&D.need_password){document.body.innerHTML=`<div class="center"><div><div style="color:#fff">${LOCK.replace('width="14" height="14"','width="34" height="34"')}</div><h2>${esc(D.file_name)} is locked</h2><p>Only Moonlight with the password can open it.</p>
+    <p style="margin-top:18px;display:flex;gap:10px;justify-content:center"><input type="password" id="pw" placeholder="Password" autofocus><button class="btn solid" id="un">Unlock</button></p><p id="pe" style="margin-top:10px;min-height:18px"></p></div></div>`;
+    const go=async()=>{try{await post("mlt_unlock",$("#pw").value);load()}catch(e){$("#pe").textContent=e.message;$("#pw").select()}};$("#un").onclick=go;$("#pw").onkeydown=e=>{if(e.key==="Enter")go()};$("#pw").focus();return}
+  if(!D.ok)return fail(`Can't open ${D.file_name||"this file"}`,D.error);
+  const f=({document:viewDoc,files:viewFiles,app:viewApp})[D.type];f?f():viewInstall()}
+// ---------------- documents ----------------
+function md(src){const lines=esc(src).split("\n");let h="",inList=false,inCode=false,code="";
+  const inl=s=>s.replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\*([^*]+)\*/g,"<i>$1</i>").replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g,'<a href="$2">$1</a>');
+  for(const l of lines){if(l.startsWith("```")){if(inCode){h+=`<pre><code>${code}</code></pre>`;code=""}inCode=!inCode;continue}if(inCode){code+=l+"\n";continue}
+    const li=l.match(/^\s*[-*] (.*)/);if(li){if(!inList){h+="<ul>";inList=true}h+=`<li>${inl(li[1])}</li>`;continue}if(inList){h+="</ul>";inList=false}
+    let m;if(m=l.match(/^(#{1,3}) (.*)/))h+=`<h${m[1].length}>${inl(m[2])}</h${m[1].length}>`;else if(l.startsWith("&gt; "))h+=`<blockquote>${inl(l.slice(5))}</blockquote>`;else if(l.trim())h+=`<p>${inl(l)}</p>`}
+  if(inList)h+="</ul>";if(inCode)h+=`<pre><code>${code}</code></pre>`;return h}
+function viewDoc(){
+  document.body.innerHTML=`${head("")}<div class="ed" id="ed"><textarea id="tx" spellcheck="true" placeholder="Write something. Only Moonlight can read this file."></textarea><div class="pv" id="pv"></div></div>
+  <div class="foot"><div class="sp" id="st"><span class="dot"></span><span id="wc"></span></div>
+  <button class="btn" id="pvb">Preview</button><button class="btn" id="lk">${D.locked?"Remove password":"Lock with password"}</button><button class="btn solid" id="sv">Save</button></div>`;
+  const tx=$("#tx");tx.value=D.text||"";stat();tx.focus();
+  tx.addEventListener("input",()=>{dirty=true;document.body.classList.add("dirty");stat();if($("#ed").classList.contains("split"))$("#pv").innerHTML=md(tx.value)});
+  tx.addEventListener("keydown",e=>{if(e.key==="Tab"){e.preventDefault();const s=tx.selectionStart;tx.setRangeText("  ",s,tx.selectionEnd,"end");tx.dispatchEvent(new Event("input"))}});
+  $("#sv").onclick=()=>save();$("#pvb").onclick=()=>{const e=$("#ed");e.classList.toggle("split");$("#pv").innerHTML=md(tx.value);$("#pvb").classList.toggle("solid")};
+  $("#lk").onclick=async()=>{if(D.locked){if(!confirm("Remove the password? Any Moonlight will be able to open this file."))return;await save("");D.locked=false}
+    else{const a=prompt("Set a password for this file (Moonlight + this password opens it):");if(!a)return;if(prompt("Type it again:")!==a)return alert("Passwords didn't match");await save(a);D.locked=true}
+    $("#lk").textContent=D.locked?"Remove password":"Lock with password";$(".meta").innerHTML=head().match(/<div class="meta">(.*?)<\/div><\/div><\/div>$/s)[1]}}
+function stat(){const t=$("#tx").value;const w=(t.match(/\S+/g)||[]).length;$("#wc").textContent=`${w} word${w==1?"":"s"} · ${t.length} characters${D.saved?" · saved "+D.saved:""}`}
+async function save(newPw){const v={text:$("#tx").value};if(newPw!==undefined)v.new_password=newPw;
+  try{const r=await post("mlt_save_doc",v);dirty=false;document.body.classList.remove("dirty");D.saved=new Date().toTimeString().slice(0,5);stat()}catch(e){alert("Save failed: "+e.message)}}
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="s"&&D&&D.type==="document"){e.preventDefault();save()}
+  if(e.key==="Escape"&&!(D&&D.type==="document"&&dirty))closeWin()});
+window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=""}});
+// ---------------- files ----------------
+function viewFiles(){
+  document.body.innerHTML=`${head("")}<h3>Inside</h3><div class="list">${D.list.map((f,i)=>`<div class="r f" data-i="${i}" title="Open"><b>${esc(f.name)}</b><span>${size(f.size)}</span></div>`).join("")||'<div class="r"><span>Empty</span></div>'}</div>
+  <div class="foot"><div class="sp">Click a file to open it. ${esc(D.file_name)}</div><button class="btn" onclick="closeWin()">Close</button><button class="btn solid" id="ex">Extract all</button></div>`;
+  document.querySelectorAll(".r.f").forEach(r=>r.onclick=async()=>{try{await post("mlt_open_member",D.list[+r.dataset.i].name)}catch(e){alert(e.message)}});
+  $("#ex").onclick=async()=>{$("#ex").disabled=true;try{const r=await post("mlt_extract",1);$("#ex").textContent="Extracted"}catch(e){alert(e.message);$("#ex").disabled=false}};icon()}
+// ---------------- apps ----------------
+function viewApp(){
+  document.body.innerHTML=`${head("")}${D.description?`<p class="desc">${esc(D.description)}</p>`:""}<h3>Details</h3><div class="list">${D.changes.map(c=>`<div class="r"><b>${esc(c.what)}</b><span>${esc(c.to)}</span></div>`).join("")}</div>
+  ${D.warnings.length?`<div class="warn">${D.warnings.map(w=>`<p>${esc(w)}</p>`).join("")}</div>`:""}
+  <div class="foot"><div class="sp">${D.installed_version?`v${esc(D.installed_version)} is installed`:esc(D.file_name)}</div><button class="btn" onclick="closeWin()">Cancel</button><button class="btn" id="in">${D.installed_version?"Update":"Install"}</button><button class="btn solid" id="rn">Run</button></div>`;
+  $("#rn").onclick=async()=>{$("#rn").disabled=true;try{await post("mlt_run",1);closeWin()}catch(e){alert(e.message);$("#rn").disabled=false}};
+  $("#in").onclick=()=>doInstall(false);icon()}
+// ---------------- themes / packs ----------------
+function viewInstall(){const themeish=D.type==="theme"||D.type==="sounds";
+  document.body.innerHTML=`${head("")}${D.description?`<p class="desc">${esc(D.description)}</p>`:""}
+   <h3>What it changes</h3><div class="list">${D.changes.map(c=>`<div class="r"><b>${esc(c.what)}</b><span title="${esc(c.to)}">${esc(c.to)}</span></div>`).join("")||'<div class="r"><span>Nothing beyond adding its files</span></div>'}</div>
+   ${D.warnings.length?`<div class="warn">${D.warnings.map(w=>`<p>${esc(w)}</p>`).join("")}</div>`:""}
+   <div class="foot"><div class="sp">${esc(D.file_name)}${D.installed_version?` &middot; v${esc(D.installed_version)} is installed and will be replaced`:""}</div>
+   <button class="btn" onclick="closeWin()">Cancel</button>${themeish?`<button class="btn" id="only">Install only</button>`:""}
+   <button class="btn solid" id="go">${themeish?"Install &amp; apply":(D.installed_version?"Update":"Install")}</button></div>`;
+  $("#go").onclick=()=>doInstall(true);if($("#only"))$("#only").onclick=()=>doInstall(false);icon()}
+async function doInstall(applyNow){document.querySelectorAll(".btn").forEach(b=>b.disabled=true);
+  try{const r=await post("mlt_install",{apply:applyNow});
+    document.body.innerHTML=`<div class="center"><div><div style="font-size:38px;color:#fff">&#10022;</div><h2>${esc(D.name)} is installed</h2><p>${r.applied?"Applied. ":""}Manage it in Moonlight Settings &rsaquo; Packages.</p>
+      <p style="margin-top:20px;display:flex;gap:10px;justify-content:center">${(D.type==="theme"||D.type==="sounds")&&!r.applied?`<button class="btn" id="ap">Apply now</button>`:""}<button class="btn solid" onclick="closeWin()">Done</button></p></div></div>`;
+    if($("#ap"))$("#ap").onclick=async()=>{$("#ap").disabled=true;await post("mlt_apply",r.id);$("#ap").textContent="Applied"}}
+  catch(e){fail("Install failed",e.message)}}
+load();
+</script></body></html>

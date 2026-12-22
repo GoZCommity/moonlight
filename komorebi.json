@@ -1,0 +1,75 @@
+{
+  "$schema": "https://raw.githubusercontent.com/LGUG2Z/komorebi/v0.1.41/schema.json",
+  "app_specific_configuration_path": "$Env:USERPROFILE/.config/komorebi/applications.json",
+  "global_work_area_offset": { "left": 0, "top": 40, "right": 0, "bottom": 40 },
+  "window_hiding_behaviour": "Cloak",
+  "window_handling_behaviour": "Async",
+  "cross_monitor_move_behaviour": "Insert",
+  "cross_boundary_behaviour": "Monitor",
+  "default_workspace_padding": 8,
+  "default_container_padding": 6,
+  "border": true,
+  "border_implementation": "Windows",
+  "border_width": 1,
+  "border_offset": 0,
+  "border_colours": {
+    "single": "#d8d8d8",
+    "stack": "#909090",
+    "monocle": "#ffffff",
+    "floating": "#606060",
+    "unfocused": "#262626"
+  },
+  "transparency": false,
+  "animation": { "enabled": true, "duration": 180 },
+  "mouse_follows_focus": false,
+  "focus_follows_mouse": null,
+  "toggle_float_placement": "CenterAndResize",
+  "float_rule_placement": "Center",
+  "floating_window_aspect_ratio": "Standard",
+  "slow_application_compensation_time": 20,
+  "resize_delta": 60,
+  "monitors": [
+    {
+      "workspaces": [
+        { "name": "1", "layout": "BSP" },
+        { "name": "2", "layout": "BSP" },
+        { "name": "3", "layout": "BSP" },
+        { "name": "4", "layout": "BSP" },
+        { "name": "5", "layout": "BSP" },
+        { "name": "6", "layout": "BSP" },
+        { "name": "7", "layout": "BSP" },
+        { "name": "8", "layout": "BSP" },
+        { "name": "9", "layout": "BSP" }
+      ]
+    },
+    {
+      "workspaces": [
+        { "name": "1", "layout": "BSP" },
+        { "name": "2", "layout": "BSP" },
+        { "name": "3", "layout": "BSP" },
+        { "name": "4", "layout": "BSP" },
+        { "name": "5", "layout": "BSP" },
+        { "name": "6", "layout": "BSP" },
+        { "name": "7", "layout": "BSP" },
+        { "name": "8", "layout": "BSP" },
+        { "name": "9", "layout": "BSP" }
+      ]
+    }
+  ],
+  "floating_applications": [
+    { "kind": "Exe", "id": "Taskmgr.exe", "matching_strategy": "Equals" },
+    { "kind": "Title", "id": "Moonlight Settings", "matching_strategy": "StartsWith" },
+    { "kind": "Title", "id": "Moonlight Keys", "matching_strategy": "StartsWith" },
+    { "kind": "Title", "id": "Floating Terminal", "matching_strategy": "Equals" },
+    { "kind": "Title", "id": "Picture-in-Picture", "matching_strategy": "Equals" },
+    { "kind": "Title", "id": "Picture in picture", "matching_strategy": "Equals" },
+    { "kind": "Class", "id": "OperationStatusWindow", "matching_strategy": "Equals" },
+    { "kind": "Class", "id": "#32770", "matching_strategy": "Equals" }
+  ],
+  "ignore_rules": [
+    { "kind": "Title", "id": "127.0.0.1:47821", "matching_strategy": "Contains" },
+    { "kind": "Exe", "id": "moonlight-shell.exe", "matching_strategy": "Equals" },
+    { "kind": "Exe", "id": "RobloxPlayerBeta.exe", "matching_strategy": "Equals" },
+    { "kind": "Exe", "id": "RobloxStudioBeta.exe", "matching_strategy": "Equals" }
+  ]
+}

@@ -1,0 +1,92 @@
+# Moonlight keybinds. Format:  modifiers + key : command
+# commands: moonlight <launcher|settings|power|keys|notifications|close|browser|wallpapers|tiling toggle|reload>, komorebic <command>, start "" <program>, or any cmd line
+.shell cmd
+
+# ---- Apps (Hyprland defaults) ----
+win + return : start "" wt
+win + shift + return : start "" wt -w new --title "Floating Terminal" --suppressApplicationTitle --size 110,30
+win + e : moonlight files
+win + alt + e : start "" explorer
+win + shift + e : start "" wt yazi
+win + w : moonlight browser
+win + x : rem
+win + z : moonlight settings
+win + i : moonlight settings
+win + escape : moonlight power
+win + oem_2 : moonlight keys
+win + shift + z : start "" ms-settings:
+win + n : start "" notepad
+win + shift + w : moonlight wallpapers
+win + d : moonlight launcher
+win + a : moonlight notifications
+
+# ---- Window control ----
+win + q : moonlight close
+win + v : moonlight clipboard
+win + f : komorebic toggle-monocle
+win + shift + f : komorebic toggle-maximize
+win + p : komorebic cycle-layout next
+win + t : komorebic retile
+win + shift + r : moonlight reload
+win + m : moonlight tiling toggle
+win + shift + p : komorebic toggle-pause
+win + tab : moonlight overview
+
+# ---- Focus: vim keys + arrows ----
+win + h : komorebic focus left
+win + j : komorebic focus down
+win + k : komorebic focus up
+win + left : komorebic focus left
+win + down : komorebic focus down
+win + up : komorebic focus up
+win + right : komorebic focus right
+
+# ---- Move windows ----
+win + shift + h : komorebic move left
+win + shift + j : komorebic move down
+win + shift + k : komorebic move up
+win + shift + l : komorebic move right
+win + shift + left : komorebic move left
+win + shift + down : komorebic move down
+win + shift + up : komorebic move up
+win + shift + right : komorebic move right
+
+# ---- Resize ----
+win + ctrl + h : komorebic resize-axis horizontal decrease
+win + ctrl + l : komorebic resize-axis horizontal increase
+win + ctrl + j : komorebic resize-axis vertical decrease
+win + ctrl + k : komorebic resize-axis vertical increase
+
+# ---- Workspaces ----
+# Super+1..9, Super+Ctrl+Left/Right, Super+scroll, Super+Space and Super+S are built into the Moonlight shell (they slide / toggle).
+win + shift + 1 : komorebic move-to-workspace 0
+win + shift + 2 : komorebic move-to-workspace 1
+win + shift + 3 : komorebic move-to-workspace 2
+win + shift + 4 : komorebic move-to-workspace 3
+win + shift + 5 : komorebic move-to-workspace 4
+win + shift + 6 : komorebic move-to-workspace 5
+win + shift + 7 : komorebic move-to-workspace 6
+win + shift + 8 : komorebic move-to-workspace 7
+win + shift + 9 : komorebic move-to-workspace 8
+
+# ---- Moonlight 2.5 extras ----
+win + oem_3 : komorebic scratchpad toggle
+win + shift + oem_3 : komorebic scratchpad send
+win + shift + t : komorebic pin
+win + o : komorebic opacity
+win + shift + g : komorebic toggle-gaps
+win + ctrl + r : komorebic toggle-split
+win + c : komorebic center
+win + shift + 0 : komorebic equalize
+win + ctrl + d : komorebic show-desktop
+win + ctrl + shift + q : komorebic close-workspace
+win + ctrl + shift + left : komorebic move-to-workspace-rel prev
+win + ctrl + shift + right : komorebic move-to-workspace-rel next
+win + shift + c : moonlight pick-color
+win + shift + n : moonlight nightshift
+win + ctrl + c : moonlight caffeine
+win + ctrl + w : moonlight next-wallpaper
+win + shift + v : komorebic toggle-float
+win + alt + l : moonlight lock
+win + shift + tab : komorebic cycle-focus next
+win + b : moonlight roblox

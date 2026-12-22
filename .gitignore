@@ -1,0 +1,12 @@
+# build output & local artifacts
+dist/
+shots/
+bin/*.exe
+bin/*.pdb
+*.new.exe
+*.log
+# personal / machine-local (never belongs in the repo)
+**/wallhaven.json
+**/net.json
+data/
+old/
