@@ -25,7 +25,7 @@ namespace Moonlight
         public static Bar BarUnderMouse() { POINT p; if (!W.GetCursorPos(out p)) return null; return Bars.FirstOrDefault(b => b.Scr.Bounds.Contains(p.X, p.Y)); }
         static Launcher launcher; static PowerMenu power; static NotifCenter center; static CalendarPanel calendar; static WallPanel walls;
         public static void ShowCalendar(Bar b, int cx) { if (calendar != null) calendar.Toggle(b, cx); }
-        static MixerPanel mixer; static Overview overview; static ClipPanel clipPanel; static RobloxDash roblox; static ControlCenter control;
+        static MixerPanel mixer; static Overview overview; static ClipPanel clipPanel; static RobloxDash roblox; static ControlCenter control; static KeySheet keysheet;
         public static void ShowMixer(Bar b, int cx) { if (mixer != null) mixer.Toggle(b, cx); }
         public static void ShowControl(Bar b, int cx) { if (control != null) control.Toggle(b, cx); }
         static TrayPanel trayPanel;
@@ -77,7 +77,7 @@ namespace Moonlight
             Input.Start();
             Apps.Start(); Stats.Start(); Audio.Start(); Media.Start(); Notifications.Start(); Toasts.Start();
             Clip.Start();
-            launcher = new Launcher(); power = new PowerMenu(); center = new NotifCenter(); calendar = new CalendarPanel(); walls = new WallPanel(); mixer = new MixerPanel(); overview = new Overview(); clipPanel = new ClipPanel(); roblox = new RobloxDash(); control = new ControlCenter();
+            launcher = new Launcher(); power = new PowerMenu(); center = new NotifCenter(); calendar = new CalendarPanel(); walls = new WallPanel(); mixer = new MixerPanel(); overview = new Overview(); clipPanel = new ClipPanel(); roblox = new RobloxDash(); control = new ControlCenter(); keysheet = new KeySheet();
             Sound.Start(); Sound.Changed += RedrawBars;
             Net.Start(); Net.Changed += RedrawBars;
             Features.Start(); Features.Changed += RedrawBars; LockScreen.Start(); Jobs.Post(ClipStore.Load); VaultSync.Start();
@@ -316,7 +316,8 @@ namespace Moonlight
                 case "notifications": UI(delegate { center.Toggle(); }); break;
                 case "dnd": Flags.Set("dnd", rest == "on" || (rest != "off" && !Flags.Dnd)); RedrawBars(); break;
                 case "settings": Settings(rest); break;
-                case "keys": Run.Python("keys.py", ""); break;
+                case "keys": UI(delegate { keysheet.Toggle(); }); break;
+                case "keys-dump": UI(delegate { KeySheet.Dump = rest; keysheet.Toggle(); Later.Run(400, delegate { Program.UI(delegate { if (keysheet.IsOpen) keysheet.Toggle(); }); }); }); break;
                 case "tiling":
                     if (rest == "restart") { Flags.Set("tiling-off", false); if (Komorebi.Running()) RestartTilingSoon("asked"); else Jobs.Post(Komorebi.Start); break; }
                     bool on = rest == "on" || (rest == "toggle" && (Flags.TilingOff || !Komorebi.Running()));
