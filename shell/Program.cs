@@ -82,7 +82,7 @@ namespace Moonlight
             Net.Start(); Net.Changed += RedrawBars;
             Features.Start(); Features.Changed += RedrawBars; LockScreen.Start(); Jobs.Post(ClipStore.Load); VaultSync.Start();
             new Thread(Prewarm) { IsBackground = true, Name = "prewarm", Priority = ThreadPriority.BelowNormal }.Start();
-            Catalog.Init();
+            Catalog.Init(); Shortcuts.Watch();
             Brightness.Instance = new Brightness(); Brightness.Instance.Register();
             new Thread(KeepAlive) { IsBackground = true, Name = "keepalive" }.Start();
 
@@ -351,6 +351,7 @@ namespace Moonlight
                 case "lock-sync": LockScreen.SyncNow(); break;
                 case "caffeine": Features.ToggleCaffeine(); break;
                 case "nightshift": Features.ToggleNight(); break;
+                case "heal-shortcuts": Shortcuts.Soon(0); break;
                 case "pick-color": Jobs.Post(Features.PickColor); break;
                 case "next-wallpaper": Features.NextWallpaper(true); break;
                 case "ask": UI(delegate { launcher.Show_(rest); }); break;

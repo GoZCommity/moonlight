@@ -26,6 +26,19 @@ namespace Moonlight
         readonly string file; readonly List<Pin> items = new List<Pin>();
         public PinList(string name) { file = Path.Combine(Paths.Root, name); }
         public List<Pin> Items { get { lock (items) return items.ToList(); } }
+        /// <summary>Pins that start an exe by its full path follow the app when an update moves it to a new folder.</summary>
+        public void Heal()
+        {
+            int n = 0;
+            lock (items)
+                foreach (var p in items)
+                {
+                    string was = p.ExePath, to = Shortcuts.Moved(p.ExePath), t = Shortcuts.Moved(p.Target);
+                    if (t != null) { p.Target = t; n++; }
+                    if (to != null) { p.ExePath = to; if (p.Key == Apps.KeyFor("", was)) p.Key = Apps.KeyFor("", to); n++; }
+                }
+            if (n > 0) { Log.Write("pins: followed " + n + " moved path(s) in " + Path.GetFileName(file)); Save(); }
+        }
         public void Load()
         {
             var list = new List<Pin>();
@@ -324,6 +337,7 @@ namespace Moonlight
             if (Interlocked.Exchange(ref busy, 1) == 1) return;
             var t = new Thread(delegate ()
             {
+                try { Shortcuts.Heal(); } catch (Exception e) { Log.Write("shortcuts: " + e.Message); }
                 try { Load(); loaded = DateTime.Now; }
                 catch (Exception e) { Log.Write("catalog: " + e.Message); }
                 finally { busy = 0; }

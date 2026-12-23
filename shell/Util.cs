@@ -486,6 +486,9 @@ namespace Moonlight
 
         static readonly Dictionary<string, Bitmap> cache = new Dictionary<string, Bitmap>(StringComparer.OrdinalIgnoreCase);
 
+        /// <summary>Drops every cached icon (they are read again when next needed). The bitmaps are shared: not disposed.</summary>
+        public static void Forget() { lock (cache) cache.Clear(); }
+
         /// <summary>A shell icon (exe, lnk, file, or shell:AppsFolder\AUMID) as a 32-bit bitmap with alpha.</summary>
         public static Bitmap Shell(string parsingName, int size)
         {
