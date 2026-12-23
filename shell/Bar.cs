@@ -18,6 +18,7 @@ namespace Moonlight
 
     public class Bar : LayerWindow
     {
+        public static string Dump;   // test: save the composed bar bitmap to this path once
         public Screen Scr; public float S = 1f;
         public int H { get { return (int)Math.Round(40 * S); } }
         public float PillTop { get { return 6 * S; } }
@@ -248,6 +249,7 @@ namespace Moonlight
                             "Microphone " + ml + "%" + (Sound.MicMax > 100 ? " (up to 150 %)" : "") + (inUse.Length > 0 ? "\n" + inUse : "") + "\nScroll: 25 % steps (Shift: 1 %)  ·  click: mute  ·  right-click: mixer"));
                     }
                     parts.Add(Tuple.Create("mixer", Theme.Glyph(0xF066A), (Action)null, (Action)null, (Action<int>)null, "Volume mixer\nEvery app's volume, the mic and the output"));
+                    parts.Add(Tuple.Create("control", Theme.Glyph(0xF0210), (Action)null, (Action)null, (Action<int>)null, "Control Center  (Super+Shift+A)\nToggles, volume, brightness, media, power"));
                     int nc = Notifications.Count;
                     string bellG = Flags.Dnd ? Theme.Glyph(0xF009B) : nc > 0 ? Theme.Glyph(0xF0F3) : Theme.Glyph(0xF0A2);
                     parts.Add(Tuple.Create("bell", bellG + (nc > 0 ? " " + (nc > 9 ? "9+" : nc.ToString()) : ""), (Action)(() => Program.Internal("notifications")), (Action)Notifications.ClearAll, (Action<int>)null,
@@ -268,12 +270,12 @@ namespace Moonlight
                         if (p.Item1 == "vol") c = Mix(c, Boosted, redVol); else if (p.Item1 == "mic") c = Mix(c, Boosted, redMic);
                         Gfx.Text(g, p.Item2, (p.Item1 == "bell" && nc > 0) || micLive ? Theme.Mono(13 * S, FontStyle.Bold) : font, c, r);
                         var hit = new Hit { R = r, Id = p.Item1, Tip = p.Item6, Left = p.Item3, Right = p.Item4, Wheel = p.Item5 };
-                        if (p.Item1 == "mixer" || p.Item1 == "vol" || p.Item1 == "mic")
+                        if (p.Item1 == "mixer" || p.Item1 == "vol" || p.Item1 == "mic" || p.Item1 == "control")
                         {
-                            // the mixer drops down right under the sound controls
+                            // the mixer / control center drop down right under their pill
                             int mcx = Scr.Bounds.Left + (int)(r.X + r.Width / 2); var bself = this;
-                            Action open = () => { Tip.Hide(); Program.ShowMixer(bself, mcx); };
-                            if (p.Item1 == "mixer") hit.Left = open; else hit.Right = open;
+                            if (p.Item1 == "control") { Action copen = () => { Tip.Hide(); Program.ShowControl(bself, mcx); }; hit.Left = copen; }
+                            else { Action open = () => { Tip.Hide(); Program.ShowMixer(bself, mcx); }; if (p.Item1 == "mixer") hit.Left = open; else hit.Right = open; }
                         }
                         nh.Add(hit);
                         px += widths[i];
@@ -385,6 +387,7 @@ namespace Moonlight
                 hits = nh; pinSlots = ps;
                 // the hover text follows live numbers (network speed, busiest apps) while it is shown
                 if (tipText != null && hover != "") { var th = nh.FirstOrDefault(x => x.Id == hover); if (th != null && !string.IsNullOrEmpty(th.Tip) && th.Tip != tipText) { tipText = th.Tip; Tip.Show(th.Tip, Scr.Bounds.Left + (int)(th.R.X + th.R.Width / 2), PillBottom + (int)(6 * S), this); } }
+                if (Dump != null) { try { bmp.Save(Dump); } catch { } Dump = null; }
                 Present(bmp, Scr.Bounds.Left, Scr.Bounds.Top);
             }
         }

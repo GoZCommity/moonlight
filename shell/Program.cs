@@ -358,6 +358,7 @@ namespace Moonlight
                 case "clipboard": UI(delegate { clipPanel.Toggle(); }); break;
                 case "roblox": UI(delegate { roblox.Toggle(); }); break;
                 case "control": UI(delegate { var b = BarUnderMouse() ?? PrimaryBar; if (b != null) control.Toggle(b, (int)b.RightEdge - 180); }); break;
+                case "bar-dump": UI(delegate { Bar.Dump = rest; RedrawBars(); }); break;
                 case "control-dump": UI(delegate { ControlCenter.Dump = rest; var b = PrimaryBar; if (b != null) { control.Toggle(b, (int)b.RightEdge - 180); Later.Run(400, delegate { Program.UI(delegate { control.Toggle(b, 0); }); }); } }); break;
                 case "clip-dump": foreach (var ci in ClipStore.Items.Take(12)) Log.Write("clip " + ci.Kind + (ci.Pinned ? " pinned" : "") + "  " + ci.App + "  " + ci.Preview(60)); Log.Write("clip items: " + ClipStore.Items.Count); break;
                 case "signin": LockScreen.SignIn(rest); break;   // signin on | off | preview | avatar
