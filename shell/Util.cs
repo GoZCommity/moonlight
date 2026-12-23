@@ -53,6 +53,8 @@ namespace Moonlight
         public static volatile bool KomorebiEngine;
         /// <summary>2.5: "smart-gaps" (no gaps around a window that is alone), "no-hot-corner".</summary>
         public static volatile bool SmartGaps, NoHotCorner;
+        /// <summary>"drag-trace" flag: log every Super+click decision to shell.log (debugging the drag).</summary>
+        public static volatile bool DragTrace;
         static FileSystemWatcher watcher;
         public static event Action Changed;
         public static void Load()
@@ -67,6 +69,7 @@ namespace Moonlight
             TilingOff = File.Exists(Paths.Flag("tiling-off"));
             KomorebiEngine = File.Exists(Paths.Flag("tiler-komorebi"));
             SmartGaps = File.Exists(Paths.Flag("smart-gaps")); NoHotCorner = File.Exists(Paths.Flag("no-hot-corner"));
+            DragTrace = File.Exists(Paths.Flag("drag-trace"));
             Clock24 = File.Exists(Paths.Flag("clock-24h"));
             Dnd = File.Exists(Paths.Flag("dnd"));
             var hide = new HashSet<string>();

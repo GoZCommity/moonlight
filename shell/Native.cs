@@ -24,6 +24,8 @@ namespace Moonlight
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
     public struct MONITORINFOEX { public int cbSize; public RECT rcMonitor, rcWork; public uint dwFlags; [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string szDevice; }
     [StructLayout(LayoutKind.Sequential)]
+    public struct WINDOWPLACEMENT { public int length, flags, showCmd; public POINT ptMinPosition, ptMaxPosition; public RECT rcNormalPosition; }
+    [StructLayout(LayoutKind.Sequential)]
     public struct APPBARDATA { public int cbSize; public IntPtr hWnd; public uint uCallbackMessage, uEdge; public RECT rc; public IntPtr lParam; }
     [StructLayout(LayoutKind.Sequential)]
     public struct INPUT { public uint type; public KEYBDINPUT ki; public long pad; }
@@ -70,6 +72,8 @@ namespace Moonlight
         [DllImport(U)] public static extern bool IsHungAppWindow(IntPtr h);
         [DllImport(U)] public static extern bool ShowWindow(IntPtr h, int cmd);
         [DllImport(U)] public static extern bool ShowWindowAsync(IntPtr h, int cmd);
+        [DllImport(U)] public static extern bool GetWindowPlacement(IntPtr h, ref WINDOWPLACEMENT p);
+        [DllImport(U)] public static extern bool SetWindowPlacement(IntPtr h, ref WINDOWPLACEMENT p);
         [DllImport(U)] public static extern bool GetWindowRect(IntPtr h, out RECT r);
         [DllImport(U)] public static extern bool GetClientRect(IntPtr h, out RECT r);
         [DllImport(U)] public static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint flags);

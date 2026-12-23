@@ -32,7 +32,9 @@ foreach ($f in 'fastfetch.jsonc') {
     $t = [regex]::Replace($t, [regex]::Escape($homeFwd), '__HOME_FWD__', $ic)
     [IO.File]::WriteAllText($fp, $t, $utf8)
 }
-$left = Get-ChildItem $stage -Recurse -File -Include *.ps1, *.py, *.yaml, *.json, *.jsonc, *.html, *.css, *.txt, *.cs, whkdrc | Select-String -SimpleMatch $env:USERNAME -List
+# update-source.json legitimately holds the public GitHub repo "owner/name" (owner may equal the Windows user); not a leak
+$left = Get-ChildItem $stage -Recurse -File -Include *.ps1, *.py, *.yaml, *.json, *.jsonc, *.html, *.css, *.txt, *.cs, whkdrc |
+    Where-Object { $_.Name -ne 'update-source.json' } | Select-String -SimpleMatch $env:USERNAME -List
 if ($left) { throw "personal path left in: $($left.Path -join ', ')" }
 
 [IO.File]::WriteAllText((Join-Path $stage 'Install Moonlight.cmd'), "@echo off`r`npowershell -NoProfile -ExecutionPolicy Bypass -File `"%~dp0install.ps1`" -Menu`r`npause`r`n", [Text.Encoding]::ASCII)

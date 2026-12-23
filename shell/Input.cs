@@ -273,7 +273,7 @@ namespace Moonlight
             if (h == IntPtr.Zero) return IntPtr.Zero;
             h = W.GetAncestor(h, 2);
             if (h == IntPtr.Zero || SkipClasses.Contains(W.ClassOf(h)) || W.PidOf(h) == Program.Pid) return IntPtr.Zero;
-            if (W.IsZoomed(h) || Program.IsGame(h)) return IntPtr.Zero;
+            if (Program.IsGame(h)) return IntPtr.Zero;   // games are never grabbed; a maximized/fullscreen window IS (Begin un-fullscreens it)
             return h;
         }
 
@@ -314,10 +314,11 @@ namespace Moonlight
             if ((msg == 0x201 || msg == 0x204 || msg == 0x207))
             {
                 winAlone = false;
-                if (Flags.NoDrag) return W.CallNextHookEx(msHook, code, wParam, lParam);
+                Mask();   // EVERY Super+click marks Super "used" so Windows never opens the Start menu (even on the desktop or a game)
+                if (Flags.NoDrag) { if (Flags.DragTrace) Log.Write("drag: NoDrag flag on, Super+click passes through"); return W.CallNextHookEx(msHook, code, wParam, lParam); }
                 IntPtr h = TargetAt(ms.pt);
-                if (h == IntPtr.Zero) return W.CallNextHookEx(msHook, code, wParam, lParam);
-                Mask();
+                if (Flags.DragTrace) { IntPtr raw = W.GetAncestor(W.WindowFromPoint(ms.pt), 2); Log.Write("drag: super+click msg=" + msg.ToString("x") + " target=" + h + " under=" + W.Exe(raw) + "/" + W.ClassOf(raw) + " zoomed=" + (raw != IntPtr.Zero && W.IsZoomed(raw)) + " game=" + (raw != IntPtr.Zero && Program.IsGame(raw))); }
+                if (h == IntPtr.Zero) return W.CallNextHookEx(msHook, code, wParam, lParam);   // desktop / game / shell: click passes through, but Super is already masked
                 if (msg == 0x207) { swallowMUp = true; W.PostMessage(h, 0x0010, IntPtr.Zero, IntPtr.Zero); return (IntPtr)1; }
                 Begin(h, msg == 0x201, ms.pt);
                 return (IntPtr)1;
@@ -327,8 +328,51 @@ namespace Moonlight
 
         [DllImport("user32.dll")] static extern void NotifyWinEvent(uint ev, IntPtr hwnd, int obj, int child);
 
+        /// <summary>Is the window covering (near enough) its whole monitor work area? (maximized, monocle, borderless).</summary>
+        static bool FillsScreen(IntPtr h)
+        {
+            RECT v = W.VisibleRect(h), wk = W.WorkAreaOf(W.MonitorFromWindow(h, 2));
+            if (v.Width <= 0) return false;
+            return v.Left <= wk.Left + 40 && v.Top <= wk.Top + 40 && v.Right >= wk.Right - 40 && v.Bottom >= wk.Bottom - 40;
+        }
+        /// <summary>Take a maximized/fullscreen window to a normal size centred under the cursor, in one step (no flash),
+        /// so the Super-drag that follows feels like dragging a title bar. pt is nudged onto the new title-bar area.
+        /// Fast OS calls only — this runs on the mouse-hook thread.</summary>
+        static void Unfullscreen(IntPtr h, ref POINT pt, bool zoomed)
+        {
+            RECT work = W.WorkAreaOf(W.MonitorFromWindow(h, 2));
+            int w = work.Width * 3 / 5, ht = work.Height * 3 / 5;
+            var wp = new WINDOWPLACEMENT { length = Marshal.SizeOf(typeof(WINDOWPLACEMENT)) };
+            bool haveWp = zoomed && W.GetWindowPlacement(h, ref wp);
+            if (haveWp && wp.rcNormalPosition.Width > 300 && wp.rcNormalPosition.Height > 200 && wp.rcNormalPosition.Width < work.Width * 0.95)
+            { w = wp.rcNormalPosition.Width; ht = wp.rcNormalPosition.Height; }   // a maximized window's own restore size, when sane
+            w = Math.Min(w, work.Width); ht = Math.Min(ht, work.Height);
+            int x = pt.X - w / 2, y = pt.Y - 24;   // cursor sits on the title bar
+            if (x < work.Left) x = work.Left; if (x + w > work.Right) x = work.Right - w;
+            if (y < work.Top) y = work.Top; if (y + ht > work.Bottom) y = work.Bottom - ht;
+            if (zoomed && haveWp)
+            {
+                wp.showCmd = 1 /*SW_SHOWNORMAL*/; wp.flags = 0;
+                wp.rcNormalPosition = new RECT(x, y, x + w, y + ht);
+                W.SetWindowPlacement(h, ref wp);   // un-maximize AND position in one call: no flash to the old spot
+            }
+            else if (zoomed) { W.ShowWindow(h, 9 /*SW_RESTORE*/); W.SetWindowPos(h, IntPtr.Zero, x, y, w, ht, W.SWP_NOZORDER | W.SWP_NOACTIVATE); }
+            else W.SetWindowPos(h, IntPtr.Zero, x, y, w, ht, W.SWP_NOZORDER | W.SWP_NOACTIVATE);
+            pt.Y = y + 24; if (pt.X < x + 8) pt.X = x + 8; if (pt.X > x + w - 8) pt.X = x + w - 8;
+        }
+
         static void Begin(IntPtr h, bool move, POINT pt)
         {
+            // Super+drag a maximized / fullscreen / monocle window: it leaves fullscreen and follows the mouse, then
+            // snaps back into the layout where you drop it (like Hyprland). The tiler drops its full/monocle state first.
+            // IMPORTANT: everything here runs on the low-level mouse-hook thread, which Windows kills if a callback is
+            // ever slow. So do only fast OS calls here (never wait on the tiler), and tell the tiler asynchronously.
+            // Only a genuinely MAXIMIZED window (IsZoomed) is sized out here — a normally tiled window that happens to
+            // fill the screen (one window on its workspace) must NOT be shrunk. Monocle is handled by the tiler flag.
+            bool zoom = move && W.IsZoomed(h);
+            if (zoom) Unfullscreen(h, ref pt, true);
+            if (move && !Flags.KomorebiEngine) Tiler.ClearFullFlag(h);   // non-blocking: drops monocle / full so Drop re-tiles
+            if (Flags.DragTrace) Log.Write("drag: begin h=" + h + " move=" + move + " zoomed=" + zoom);
             RECT r; W.GetWindowRect(h, out r);
             var o = new Op { Hwnd = h, Move = move, Start = pt, Last = pt, Rect = r, Tiled = Komorebi.State.Tiled.Contains(h) };
             o.Right = pt.X > (r.Left + r.Right) / 2; o.Down = pt.Y > (r.Top + r.Bottom) / 2;
@@ -344,6 +388,7 @@ namespace Moonlight
         static void End(Op o)
         {
             op = null; moverWake.Set();
+            Tiler.HideDropHint();
             if (o.Done) return;
             Apply(o);
             if (!Flags.KomorebiEngine) { IntPtr th = o.Hwnd; POINT tp = o.Last; Tiler.DragEnd(th, tp); }
@@ -380,6 +425,7 @@ namespace Moonlight
             if (o.Move)
             {
                 W.SetWindowPos(o.Hwnd, IntPtr.Zero, r.Left + dx, r.Top + dy, 0, 0, W.SWP_NOSIZE | W.SWP_NOZORDER | W.SWP_NOACTIVATE | W.SWP_ASYNC);
+                if (!Flags.KomorebiEngine) { if (o.Tiled) Tiler.ShowDropHint(o.Hwnd, o.Last); else Tiler.ShowFloatSnapHint(o.Hwnd, o.Last); }   // glow where it will land / snap
                 return;
             }
             int w = r.Width + (o.Right ? dx : -dx), h = r.Height + (o.Down ? dy : -dy);

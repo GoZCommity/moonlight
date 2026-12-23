@@ -10,3 +10,6 @@ bin/*.pdb
 **/net.json
 data/
 old/
+
+# workflow file cannot be pushed without the workflow OAuth scope; add it via the GitHub web UI
+.github/workflows/

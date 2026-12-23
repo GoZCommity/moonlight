@@ -307,6 +307,7 @@ namespace Moonlight
             if (drag != null && !W.IsWindow(drag.H)) drag = null;
             if (verify.Count > 0) Verify();
             GlideWatch();
+            if (overlapDue.Count > 0) OverlapGuard();
         }
 
         // ================================================================== config
@@ -594,6 +595,15 @@ namespace Moonlight
         {
             try { File.WriteAllLines(MinFile, ExeMins().Select(kv => kv.Key + "|" + kv.Value[0] + "|" + kv.Value[1]).ToArray()); } catch { }
         }
+        /// <summary>Remember a window (and its app) won't go below w x h, so the tiler never lays it out smaller again.</summary>
+        static void LearnMin(IntPtr h, int w, int ht)
+        {
+            TWin x; if (!wins.TryGetValue(h, out x)) return;
+            int[] old; minOf.TryGetValue(h, out old);
+            var nm = new[] { Math.Max(w, old == null ? 0 : old[0]), Math.Max(ht, old == null ? 0 : old[1]) };
+            minOf[h] = nm;
+            if (x.Exe != "") { int[] e; ExeMins().TryGetValue(x.Exe, out e); ExeMins()[x.Exe] = new[] { Math.Max(nm[0], e == null ? 0 : e[0]), Math.Max(nm[1], e == null ? 0 : e[1]) }; SaveMins(); }
+        }
         static int[] MinOf(IntPtr h)
         {
             int[] m; if (minOf.TryGetValue(h, out m)) return m;
@@ -800,8 +810,10 @@ namespace Moonlight
             Compute(ws, area);
             var l = new List<TNode>(); Leaves(ws.Root, l);
             bool live = skip != IntPtr.Zero || dragging;
-            // not enough room for every app's minimum: the newest one that can't fit floats on top (no overlap, no cut)
-            if (!live && l.Count > 1 && ws.Layout == "BSP")
+            // not enough room for every app's minimum: the newest one that can't fit floats on top (no overlap, no cut).
+            // Runs for EVERY layout (BSP and the stacks): a Rows / Columns stack of apps that refuse to shrink used to
+            // overlap — now the ones that can't fit float instead.
+            if (!live && l.Count > 1)
             {
                 TWin over = null;
                 foreach (var n in l)
@@ -835,7 +847,62 @@ namespace Moonlight
                 if (live) { TWin lw; if (wins.TryGetValue(n.H, out lw) && (lw.Min || lw.Full)) continue; if (W.IsIconic(n.H) || W.IsZoomed(n.H)) continue; if (gliding.Remove(n.H)) { glideTo.Remove(n.H); glideAt.Remove(n.H); } Ghosts.Live(n.H, t); Animator.Live(n.H, ToWindowRect(n.H, t)); }
                 else Place(n.H, t, dur, n.H == opened);
             }
+            if (!live && l.Count > 1) overlapDue[ws] = DateTime.Now.AddMilliseconds(Math.Max(dur, 0) + 340);   // safety net: catch any app that refused its tile
         }
+
+        // ---- never-overlap safety net: a moment after a layout is applied, the windows' REAL frames are checked; if an
+        // app refused its tile and now overlaps a neighbour, the newest window in the overlap is floated (and its minimum
+        // learned), then the rest are laid out again. Works for every layout and every stubborn app.
+        static readonly Dictionary<TWs, DateTime> overlapDue = new Dictionary<TWs, DateTime>();
+        static readonly Dictionary<TWs, int> overlapTries = new Dictionary<TWs, int>();
+        static void OverlapGuard()
+        {
+            if (overlapDue.Count == 0) return;
+            foreach (var kv in overlapDue.ToList())
+            {
+                if (DateTime.Now < kv.Value) continue;
+                var ws = kv.Key; overlapDue.Remove(ws);
+                TMon m = mons.FirstOrDefault(x => x.Current == ws); if (m == null) { overlapTries.Remove(ws); continue; }
+                if (ws.Monocle != IntPtr.Zero || ws.NoTile || (drag != null) || gapOp != null) { overlapTries.Remove(ws); continue; }
+                Compute(ws, AreaOf(m, ws));   // fresh tiles to compare against
+                var l = new List<TNode>(); Leaves(ws.Root, l);
+                var items = new List<KeyValuePair<IntPtr, RECT[]>>();   // [tile, actual]
+                bool settling = false;
+                foreach (var n in l)
+                {
+                    if (!W.IsWindow(n.H) || W.IsIconic(n.H) || Animator.Has(n.H) || gliding.Contains(n.H)) { settling = true; break; }
+                    items.Add(new KeyValuePair<IntPtr, RECT[]>(n.H, new[] { TileOf(n), W.VisibleRect(n.H) }));
+                }
+                if (settling) { overlapDue[ws] = DateTime.Now.AddMilliseconds(200); continue; }   // still animating: look again soon
+                if (items.Count < 2) { overlapTries.Remove(ws); continue; }
+                bool anyOverlap = false;
+                for (int i = 0; i < items.Count && !anyOverlap; i++)
+                    for (int j = i + 1; j < items.Count && !anyOverlap; j++)
+                        if (Overlap(items[i].Value[1], items[j].Value[1], 10)) anyOverlap = true;
+                if (!anyOverlap) { overlapTries.Remove(ws); continue; }
+                // float the real offender: the (non-floating) window whose actual frame most exceeds its tile
+                IntPtr worst = IntPtr.Zero; int worstOver = 0; DateTime newest = DateTime.MinValue; RECT worstTile = new RECT(), worstVis = new RECT();
+                foreach (var it in items)
+                {
+                    TWin x; if (!wins.TryGetValue(it.Key, out x) || x.Floating) continue;
+                    RECT t = it.Value[0], v = it.Value[1];
+                    int over = Math.Max(0, v.Width - t.Width) + Math.Max(0, v.Height - t.Height);
+                    if (over > worstOver || (over == worstOver && over > 0 && x.Added > newest)) { worstOver = over; worst = it.Key; newest = x.Added; worstTile = t; worstVis = v; }
+                }
+                if (worst == IntPtr.Zero) { overlapTries.Remove(ws); continue; }
+                int tries; overlapTries.TryGetValue(ws, out tries);
+                if (tries >= 6) { overlapTries.Remove(ws); Log.Write("tiler: overlap guard gave up on this workspace"); continue; }
+                overlapTries[ws] = tries + 1;
+                TWin ovr; if (!wins.TryGetValue(worst, out ovr)) continue;
+                // learn ONLY the dimension it refused (not its incidental full width/height), so it isn't over-constrained later
+                int lw = worstVis.Width > worstTile.Width + 4 ? worstVis.Width : 0, lh = worstVis.Height > worstTile.Height + 4 ? worstVis.Height : 0;
+                LearnMin(worst, lw, lh);
+                Log.Write("tiler: " + ovr.Exe + " (" + worstVis.Width + "x" + worstVis.Height + ") refused its tile " + worstTile.Width + "x" + worstTile.Height + " and overlapped a neighbour; floating it (learned min " + lw + "x" + lh + ")");
+                SetFloating(ovr, true);   // re-lays out the rest; overlapDue is re-armed by that Apply, so it keeps going until clean
+            }
+        }
+        static bool Overlap(RECT a, RECT b, int slop) { return a.Left < b.Right - slop && a.Right > b.Left + slop && a.Top < b.Bottom - slop && a.Bottom > b.Top + slop; }
+
         static void Place(IntPtr h, RECT tile, int dur, bool pop)
         {
             TWin w; if (wins.TryGetValue(h, out w) && (w.Min || w.Full)) return;
@@ -1178,6 +1245,63 @@ namespace Moonlight
         class DragOp { public IntPtr H; public bool Native, Live, MoveOnly, Gap; public bool? Move; public RECT StartVis; public long LastTick; }
         static DragOp drag;
         public static IntPtr DragHwnd { get { var d = drag; return d == null ? IntPtr.Zero : d.H; } }
+        /// <summary>Super+drag began on a window that fills the screen (the hook already sized it out): drop its monocle /
+        /// fullscreen state so the drag and the drop treat it as an ordinary tiled window. Non-blocking (the caller is on
+        /// the mouse-hook thread, which must never wait).</summary>
+        public static void ClearFullFlag(IntPtr h)
+        {
+            Invoke(delegate
+            {
+                TWin w; if (!wins.TryGetValue(h, out w) || w.Floating || w.Min) return;
+                if (w.Ws.Monocle == h) { SetMonocle(w.Ws, IntPtr.Zero); ShowWs(w.M); }
+                w.Full = false;
+            }, false);
+        }
+        /// <summary>During a Super-move drag of a tiled window: show the drop indicator over the half of the tile under
+        /// the cursor where the window will land (matches Drop's side logic). Hides it over nothing tileable.</summary>
+        public static void ShowDropHint(IntPtr dragged, POINT pt)
+        {
+            Invoke(delegate
+            {
+                TWin w;
+                if (!wins.TryGetValue(dragged, out w) || w.Floating || w.Min) { DropHint.Hide(); return; }
+                var tm = MonAt(pt.X, pt.Y) ?? w.M; var tws = tm.Current;
+                if (tws.NoTile || tws.Monocle != IntPtr.Zero) { DropHint.Hide(); return; }
+                Compute(tws, AreaOf(tm, tws));
+                var l = new List<TNode>(); Leaves(tws.Root, l);
+                TNode target = null;
+                foreach (var n in l) if (n.H != dragged && n.R.Width > 0 && n.R.Contains(pt.X, pt.Y)) target = n;
+                if (target == null) { DropHint.Hide(); return; }
+                RECT r = TileOf(target);
+                double dx = (pt.X - (r.Left + r.Right) / 2.0) / Math.Max(1, r.Width), dy = (pt.Y - (r.Top + r.Bottom) / 2.0) / Math.Max(1, r.Height);
+                int side = Math.Abs(dx) >= Math.Abs(dy) ? (dx < 0 ? 1 : 2) : (dy < 0 ? 3 : 4);
+                int mx = (r.Left + r.Right) / 2, my = (r.Top + r.Bottom) / 2;
+                RECT region = side == 1 ? new RECT(r.Left, r.Top, mx, r.Bottom)
+                            : side == 2 ? new RECT(mx, r.Top, r.Right, r.Bottom)
+                            : side == 3 ? new RECT(r.Left, r.Top, r.Right, my)
+                                        : new RECT(r.Left, my, r.Right, r.Bottom);
+                DropHint.Show(region);
+            }, false);
+        }
+        public static void HideDropHint() { DropHint.Hide(); }
+        /// <summary>During a Super-move drag of a FLOATING window: if it's near a screen edge/corner, glow the half/quarter
+        /// it would snap to (matches SnapFloating). Otherwise hide the hint.</summary>
+        public static void ShowFloatSnapHint(IntPtr h, POINT pt)
+        {
+            Invoke(delegate
+            {
+                TWin w; if (!wins.TryGetValue(h, out w) || !w.Floating) { DropHint.Hide(); return; }
+                var tm = MonAt(pt.X, pt.Y) ?? w.M; RECT a = tm.Work; int ex = 48, g = gap;
+                bool left = pt.X < a.Left + ex, right = pt.X > a.Right - ex, top = pt.Y < a.Top + ex, bot = pt.Y > a.Bottom - ex;
+                if (!(left || right || top || bot)) { DropHint.Hide(); return; }
+                int hw = (a.Width - g) / 2, hh = (a.Height - g) / 2; int x, y, ww, hht;
+                if ((left || right) && (top || bot)) { ww = hw; hht = hh; x = left ? a.Left : a.Right - hw; y = top ? a.Top : a.Bottom - hh; }
+                else if (left || right) { ww = hw; hht = a.Height; x = left ? a.Left : a.Right - hw; y = a.Top; }
+                else { ww = a.Width; hht = hh; x = a.Left; y = top ? a.Top : a.Bottom - hh; }
+                DropHint.Show(Inset(new RECT(x, y, x + ww, y + hht), g / 2));
+            }, false);
+        }
+
         /// <summary>move: true = moving, false = resizing, null = not known yet (a native drag: decided by what changes).</summary>
         public static void DragBegin(IntPtr h, bool? move, bool native)
         {
@@ -1394,12 +1518,28 @@ namespace Moonlight
         }
         /// <summary>A tiled window dropped somewhere: next to the window under the mouse (on the side the mouse is on),
         /// onto another monitor, or back into its own tile.</summary>
+        /// <summary>A floating window Super-dragged to a screen edge snaps to that half; to a corner, that quarter
+        /// (like Windows Snap / Hyprland). Dropped away from the edges it just stays where you put it.</summary>
+        static void SnapFloating(TWin w, TMon tm, POINT pt)
+        {
+            RECT a = tm.Work; int ex = 48, g = gap;
+            bool left = pt.X < a.Left + ex, right = pt.X > a.Right - ex, top = pt.Y < a.Top + ex, bot = pt.Y > a.Bottom - ex;
+            if (!(left || right || top || bot)) return;
+            int hw = (a.Width - g) / 2, hh = (a.Height - g) / 2;
+            int x, y, ww, hht;
+            if ((left || right) && (top || bot)) { ww = hw; hht = hh; x = left ? a.Left : a.Right - hw; y = top ? a.Top : a.Bottom - hh; }      // corner -> quarter
+            else if (left || right) { ww = hw; hht = a.Height; x = left ? a.Left : a.Right - hw; y = a.Top; }                                   // side -> half
+            else { ww = a.Width; hht = hh; x = a.Left; y = top ? a.Top : a.Bottom - hh; }                                                       // top/bottom -> half
+            RECT t = Inset(new RECT(x, y, x + ww, y + hht), g / 2);
+            Animator.Move(w.H, ToWindowRect(w.H, t), anim && !Program.NoAnim ? animMs : 0, null);
+        }
         static void Drop(TWin w, POINT pt)
         {
             var tm = MonAt(pt.X, pt.Y) ?? w.M;
             if (w.Floating)
             {
                 if (tm != w.M) { RemoveFrom(w); w.M = tm; w.Ws = tm.Current; AddTo(w, IntPtr.Zero, 0); }
+                SnapFloating(w, tm, pt);   // dropped near an edge / corner: snap to that half / quarter
                 Publish(); return;
             }
             var tws = tm.Current; TNode target = null;
