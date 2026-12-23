@@ -24,7 +24,7 @@ namespace Moonlight
         {
             NoActivate = false; Topmost = true; Animated = true; AnimDy = -12; Text = "Moonlight Control"; KeyPreview = true; CreateHandle();
             Action redraw = delegate { Program.UI(delegate { if (Visible && dragId == null) Draw(); }); };
-            Sound.Changed += redraw; Audio.Changed += redraw; Features.Changed += redraw; Net.Changed += redraw; Media.Changed += redraw; Brightness.Changed += redraw;
+            Sound.Changed += redraw; Audio.Changed += redraw; Features.Changed += redraw; Net.Changed += redraw; Media.Changed += redraw; Brightness.Changed += redraw; Weather.Changed += redraw;
         }
 
         public void Toggle(Bar b, int screenX)
@@ -32,7 +32,7 @@ namespace Moonlight
             if (IsOpen) { if ((DateTime.Now - shownAt).TotalMilliseconds > 150) Close2(); return; }
             bar = b ?? Program.PrimaryBar; if (bar == null) return;
             anchorX = screenX; hover = ""; dragId = null;
-            Brightness.Read();
+            Brightness.Read(); Weather.Refresh();
             Draw(); shownAt = DateTime.Now;
             Show(); W.ShowWindow(Handle, 5); W.Activate(Handle); Activate();
         }
@@ -129,7 +129,13 @@ namespace Moonlight
                     var panel = new RectangleF(0.5f, 0.5f, w - 1, h - 1);
                     Gfx.Fill(g, panel, 16 * S, Color.FromArgb(252, 12, 12, 12));
                     Gfx.Stroke(g, panel, 16 * S, Color.FromArgb(46, 46, 46));
-                    Gfx.Text(g, Theme.Glyph(0xF0594) + "  Control Center", Theme.Ui(14.5f * S, FontStyle.Bold), Theme.Bright, new RectangleF(pad + 2 * S, 0, 240 * S, head), Gfx.Left);
+                    Gfx.Text(g, Theme.Glyph(0xF0594) + "  Control Center", Theme.Ui(14.5f * S, FontStyle.Bold), Theme.Bright, new RectangleF(pad + 2 * S, 0, 220 * S, head), Gfx.Left);
+                    // weather (wttr.in, cached) just left of the gear — text only, no font-dependent glyphs
+                    if (Weather.Have)
+                    {
+                        string cond = Weather.Cond.Length > 12 ? Weather.Cond.Substring(0, 12) : Weather.Cond;
+                        Gfx.Text(g, cond + "   " + Weather.Temp, Theme.Ui(11.5f * S, FontStyle.Bold), Color.FromArgb(200, 200, 200), new RectangleF(w - pad - 190 * S, 0, 152 * S, head), Gfx.Right);
+                    }
                     // gear -> settings
                     var gear = new RectangleF(w - pad - 30 * S, 10 * S, 28 * S, 28 * S);
                     if (hover == "btn:settings") Gfx.Fill(g, gear, 9 * S, Color.FromArgb(34, 34, 34));
