@@ -141,7 +141,7 @@ namespace Moonlight
                     var set = new RectangleF(w - pad - 96 * S, 11 * S, 96 * S, 24 * S);
                     if (hover == "settings") Gfx.Fill(g, set, 12 * S, Color.FromArgb(30, 30, 30));
                     Gfx.Text(g, "Sound settings", Theme.Ui(11.5f * S), hover == "settings" ? Theme.Bright : Theme.Fg, set);
-                    nb.Add(Tuple.Create(set, "settings", (Action)(() => { Close2(); Run.Shell("ms-settings:sound", ""); })));
+                    nb.Add(Tuple.Create(set, "settings", (Action)(() => { Close2(); Program.Internal("settings --page sound"); })));
 
                     float y = head;
                     for (int i = 0; i < newRows.Count; i++)

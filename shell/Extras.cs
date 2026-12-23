@@ -257,8 +257,34 @@ namespace Moonlight
         [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)] struct PHYSICAL_MONITOR { public IntPtr h; [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string desc; }
         [DllImport("hid.dll")] static extern int HidP_GetUsages(int type, ushort page, ushort link, [Out] ushort[] list, ref uint len, IntPtr pre, IntPtr report, uint reportLen);
 
-        static int pending; static int level = -1; static readonly object gate = new object();
+        static int pending; static int level = -1; static int absTarget = -1; static readonly object gate = new object();
         public static Brightness Instance;
+        /// <summary>Last known brightness 0-100, or -1 until a key press, Read() or SetTo() establishes it.</summary>
+        public static int Level { get { return level; } }
+        /// <summary>Set brightness to an absolute 0-100 (the Control Center slider).</summary>
+        public static void SetTo(int pct) { lock (gate) { absTarget = Math.Max(0, Math.Min(100, pct)); pending = 0; } Jobs.Post(Apply); }
+        /// <summary>Read the current brightness (first capable monitor) into Level without changing it.</summary>
+        public static void Read()
+        {
+            Jobs.Post(delegate
+            {
+                try
+                {
+                    var mons = new List<IntPtr>();
+                    W.EnumDisplayMonitors(IntPtr.Zero, IntPtr.Zero, delegate (IntPtr hm, IntPtr dc, ref RECT r, IntPtr p) { mons.Add(hm); return true; }, IntPtr.Zero);
+                    foreach (var hm in mons)
+                    {
+                        uint n; if (!GetNumberOfPhysicalMonitorsFromHMONITOR(hm, out n) || n == 0) continue;
+                        var arr = new PHYSICAL_MONITOR[n]; if (!GetPhysicalMonitorsFromHMONITOR(hm, n, arr)) continue;
+                        try { uint mn, cur, mx; if (GetMonitorBrightness(arr[0].h, out mn, out cur, out mx) && mx > mn) { level = (int)Math.Round(100.0 * (cur - mn) / (mx - mn)); BrightnessChanged(); return; } }
+                        finally { DestroyPhysicalMonitors(n, arr); }
+                    }
+                }
+                catch { }
+            });
+        }
+        public static event Action Changed;
+        static void BrightnessChanged() { var c = Changed; if (c != null) Program.UI(delegate { try { c(); } catch { } }); }
         public Brightness() { ShowInTaskbar = false; FormBorderStyle = FormBorderStyle.None; Opacity = 0; CreateHandle(); }
         public void Register()
         {
@@ -312,8 +338,8 @@ namespace Moonlight
         }
         static void Apply()
         {
-            int d; lock (gate) { d = pending; pending = 0; }
-            if (d == 0) return;
+            int d, abs; lock (gate) { d = pending; pending = 0; abs = absTarget; absTarget = -1; }
+            if (d == 0 && abs < 0) return;
             var mons = new List<IntPtr>();
             W.EnumDisplayMonitors(IntPtr.Zero, IntPtr.Zero, delegate (IntPtr hm, IntPtr dc, ref RECT r, IntPtr p) { mons.Add(hm); return true; }, IntPtr.Zero);
             int shown = -1;
@@ -327,7 +353,7 @@ namespace Moonlight
                     uint mn, cur, mx;
                     if (!GetMonitorBrightness(pm.h, out mn, out cur, out mx) || mx <= mn) continue;
                     int span = (int)(mx - mn), now = (int)Math.Round(100.0 * (cur - mn) / span);
-                    int next = Math.Max(0, Math.Min(100, (int)Math.Round((now + d) / 10.0) * 10));
+                    int next = abs >= 0 ? abs : Math.Max(0, Math.Min(100, (int)Math.Round((now + d) / 10.0) * 10));
                     SetMonitorBrightness(pm.h, (uint)(mn + span * next / 100));
                     if (shown < 0) shown = next;
                 }

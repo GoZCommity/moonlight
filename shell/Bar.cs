@@ -231,7 +231,7 @@ namespace Moonlight
                     parts.Add(Tuple.Create("cpu", Theme.Glyph(0xF4BC) + " " + Stats.Cpu + "%", (Action)(() => Run.Shell("taskmgr.exe", "")), (Action)null, (Action<int>)null, "CPU " + Stats.Cpu + "%  ·  click: Task Manager" + (Live.TopCpu != "" ? "\nBusiest right now:\n" + Live.TopCpu : "")));
                     parts.Add(Tuple.Create("mem", Theme.Glyph(0xEFC5) + " " + Stats.Mem + "%", (Action)(() => Program.Internal("settings --page performance")), (Action)null, (Action<int>)null, "Memory " + Stats.Mem + "% in use" + (Live.Disk != "" ? "\n" + Live.Disk : "") + (Live.TopMem != "" ? "\nBiggest:\n" + Live.TopMem : "")));
                     string net = Stats.Net == "wifi" ? Theme.Glyph(0xF0928) : Stats.Net == "none" ? Theme.Glyph(0xF05AA) : Theme.Glyph(0xF0200);
-                    parts.Add(Tuple.Create("net", net, (Action)(() => Run.Shell("ms-settings:network", "")), (Action)null, (Action<int>)null, (Stats.Net == "none" ? "Offline" : Stats.Net == "wifi" ? "Wi-Fi" : "Ethernet") + (Live.Down != "" ? "\n↓ " + Live.Down + "    ↑ " + Live.Up : "")));
+                    parts.Add(Tuple.Create("net", net, (Action)(() => Program.Internal("settings --page network")), (Action)null, (Action<int>)null, (Stats.Net == "none" ? "Offline" : Stats.Net == "wifi" ? "Wi-Fi" : "Ethernet") + (Live.Down != "" ? "\n↓ " + Live.Down + "    ↑ " + Live.Up : "")));
                     int lv = Sound.MasterPct;
                     if (lv >= 0)
                     {
@@ -380,7 +380,7 @@ namespace Moonlight
                     Gfx.Text(g, clock, bold, Theme.Bright, clr);
                     int ccx = Scr.Bounds.Left + (int)(clr.X + clr.Width / 2);
                     nh.Add(new Hit { R = clr, Id = "clock", Tip = now.ToString("dddd, MMMM d, yyyy") + Live.WorldClocks() + "\nClick: calendar  ·  middle-click: seconds", Left = () => { Tip.Hide(); Program.ShowCalendar(this, ccx); },
-                        Middle = () => { longClock = !longClock; Program.RedrawBars(); }, Right = () => Run.Shell("ms-settings:dateandtime", "") });
+                        Middle = () => { longClock = !longClock; Program.RedrawBars(); }, Right = () => Program.Internal("settings --page time") });
                 }
                 hits = nh; pinSlots = ps;
                 // the hover text follows live numbers (network speed, busiest apps) while it is shown

@@ -19,6 +19,7 @@ win + n : start "" notepad
 win + shift + w : moonlight wallpapers
 win + d : moonlight launcher
 win + a : moonlight notifications
+win + shift + a : moonlight control
 
 # ---- Window control ----
 win + q : moonlight close

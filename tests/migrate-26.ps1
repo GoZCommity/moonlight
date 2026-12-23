@@ -10,5 +10,6 @@ if ($wk -match '(?m)^\s*win\s*\+\s*tab\s*:\s*komorebic cycle-focus next') {
 if ($wk -notmatch 'moonlight clipboard' -and $wk -notmatch '(?m)^\s*win\s*\+\s*v\s*:') { $wk = $wk.TrimEnd() + "`r`nwin + v : moonlight clipboard`r`n" }
 if ($wk -notmatch 'moonlight overview' -and $wk -notmatch '(?m)^\s*win\s*\+\s*tab\s*:') { $wk = $wk.TrimEnd() + "`r`nwin + tab : moonlight overview`r`n" }
 if ($wk -notmatch 'moonlight roblox' -and $wk -notmatch '(?m)^\s*win\s*\+\s*b\s*:') { $wk = $wk.TrimEnd() + "`r`nwin + b : moonlight roblox`r`n" }
+if ($wk -notmatch 'moonlight control' -and $wk -notmatch '(?m)^\s*win\s*\+\s*shift\s*\+\s*a\s*:') { $wk = $wk.TrimEnd() + "`r`nwin + shift + a : moonlight control`r`n" }
 [IO.File]::WriteAllText($File, $wk, (New-Object Text.UTF8Encoding $false))
 "keys migrated: $File"

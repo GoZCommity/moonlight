@@ -186,6 +186,7 @@ namespace Moonlight
                 Cmd("Idle screen", "Show the Moonlight clock screen now", 0xF0594, () => Program.Internal("idle-preview")),
                 Cmd("Timers", "Running timers  ·  type: timer 10m tea", 0xF13AB, () => Program.Internal("ask timers")),
                 Cmd("Notes", "Quick notes  ·  type: note buy milk", 0xF09ED, () => Program.Internal("ask notes")),
+                Cmd("Control Center", "Toggles, volume, brightness, media, power  ·  Super+Shift+A", 0xF0594, () => Program.Internal("control")),
                 Cmd("Roblox", "Your pinned games, continue playing, search  ·  Super+B", 0xF0B39, () => Program.Internal("roblox")),
                 Cmd("Sync across my PCs", "Keep your pins & settings on your other computers (encrypted)", 0xF06A9, () => Program.Internal("vault-sync")),
                 Cmd("Export my data", "Save a password-locked copy of your Moonlight data", 0xF0DAD, () => Program.Internal("vault-export")),
