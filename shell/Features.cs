@@ -91,7 +91,7 @@ namespace Moonlight
                 int h = DateTime.Now.Hour; bool want = h >= 20 || h < 7;
                 if (want != NightOn && !nightManual) SetNight(want, false);
             }
-            if (NightOn) ApplyNight(warm);   // games and drivers reset the screen's colors: put the warmth back
+            lock (nightGate) if (NightOn && !fading) ApplyNight(warm);   // games and drivers reset the screen's colors: put the warmth back
             LockScreen.CheckWallpaper();     // lock screen picture follows the wallpaper
             // low memory: three checks in a row above 92 % -> one note naming the biggest app (at most every 30 min)
             if (!File.Exists(Paths.Flag("no-lowmem")))
@@ -185,16 +185,52 @@ namespace Moonlight
             foreach (var s in Screen.AllScreens) { IntPtr dc = CreateDC(s.DeviceName, null, null, IntPtr.Zero); if (dc != IntPtr.Zero) { SetDeviceGammaRamp(dc, ref ramp); DeleteDC(dc); } }
         }
         static void ApplyNight(double k) { SetGamma(1.0, 1.0 - 0.13 * k, 1.0 - 0.30 * k); }   // ~3400 K at full
-        public static void ToggleNight() { SetNight(!NightOn, true); }
+        // One fader owns the screen's colors. A press only changes where it is heading, so pressing the button over and
+        // over turns the fade around smoothly. (Each press used to start its own 2-second fade; several of them then
+        // wrote different colors in turn and the screen flickered.)
+        static readonly object nightGate = new object();
+        static bool fading; static double nightGoal; static int nightPress;
+        public static void ToggleNight() { lock (nightGate) SetNight(!NightOn, true); }
         static void SetNight(bool on, bool manual)
         {
-            NightOn = on; nightManual = manual && on;
-            double from = warm, to = on ? 1 : 0;
-            // a 2-second fade, like a real sunset (instant with no-animations)
-            if (Program.NoAnim) { warm = to; ApplyNight(warm); }
-            else Anim.Run(2000, p => { warm = from + (to - from) * p; ApplyNight(warm); }, delegate { warm = to; ApplyNight(warm); });
-            if (manual) Toast(on ? "Night Shift on" : "Night Shift off", on ? "Warmer colors, easier on the eyes at night  ·  Super+Shift+N" : "Normal screen colors");
+            lock (nightGate)
+            {
+                NightOn = on; nightManual = manual && on; nightGoal = on ? 1 : 0;
+                if (!fading)
+                {
+                    fading = true;
+                    new Thread(Fade) { IsBackground = true, Name = "night" }.Start();
+                }
+            }
+            // one note once the pressing stops, not one per press
+            if (manual)
+            {
+                int me = Interlocked.Increment(ref nightPress);
+                Later.Run(450, delegate
+                {
+                    if (me != nightPress) return;
+                    bool n = NightOn;
+                    Toast(n ? "Night Shift on" : "Night Shift off", n ? "Warmer colors, easier on the eyes at night  \u00b7  Super+Shift+N" : "Normal screen colors");
+                });
+            }
             Fire();
+        }
+        /// <summary>Walks the warmth to its goal at a steady speed (2 seconds end to end, like a real sunset; at once with
+        /// no-animations), about 30 small steps a second, then ends.</summary>
+        static void Fade()
+        {
+            var sw = Stopwatch.StartNew(); double last = 0; bool instant = Program.NoAnim;
+            while (true)
+            {
+                double now = sw.Elapsed.TotalSeconds, step = instant ? 1 : Math.Min(0.1, now - last) / 2.0; last = now;
+                lock (nightGate)
+                {
+                    warm = warm < nightGoal ? Math.Min(nightGoal, warm + step) : Math.Max(nightGoal, warm - step);
+                    try { ApplyNight(warm); } catch (Exception e) { Log.Write("night: " + e.Message); }
+                    if (warm == nightGoal) { fading = false; return; }
+                }
+                Thread.Sleep(30);
+            }
         }
 
         // ------------------------------------------------------------ color picker (Super+Shift+C)
